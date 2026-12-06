@@ -16,7 +16,7 @@ NAVY = "#000080"
 # The sixteen text colors, in the order of the terminal theme's palette.
 PALETTE = [
     "#000000", "#84100c", "#0a8f1a", "#c26a00", "#0c0c86", "#961298", "#0b8c90", "#b4b4b4",
-    "#7a7a7a", "#ee1c14", "#16b824", "#f0d000", "#1818ee", "#e61ad8", "#12aec4", "#ffffff",
+    "#7a7a7a", "#ee1c14", "#16b824", "#c9a400", "#1818ee", "#e61ad8", "#12aec4", "#ffffff",
 ]
 
 GLYPHS = {
