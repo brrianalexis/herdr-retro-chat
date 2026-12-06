@@ -163,6 +163,8 @@ in `mods/retro-chat/sounds/`. A skin may bring its own: put
 `skins/<id>/sounds/<name>.mp3` and list the names in `sounds` in
 `skin.js`. Synthesize them (see `art/sounds.sh`, ffmpeg with `aevalsrc`,
 no samples) from `skins/<id>/sounds.sh`, so they can be regenerated.
+With Tools > "Retro sounds for Herdr alerts" on, Herdr's done alert plays
+the skin's `message` and its blocked alert the skin's `nudge`.
 Keep them short (under 1.5s) and peaking around -3 dBFS.
 
 ## Fonts
