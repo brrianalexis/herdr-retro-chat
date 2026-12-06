@@ -1,0 +1,267 @@
+// Drawing and acting helpers every role shares: gradients, status icons,
+// popup menus, dialogs, sounds and the layout options the menus change.
+
+import { div, image, PathBuilder, Background } from "gpui-kit";
+import {
+  run,
+  openOverlay,
+  playSound,
+  settings,
+  shared,
+  setShared,
+  layout,
+  layoutOptions,
+  appHome,
+  readTextFile,
+  writeTextFile,
+  notify,
+  checking,
+} from "herdr";
+import { art, common, uiFont } from "./skin.js";
+import { plain, t } from "./i18n.js";
+
+// ---- drawing
+
+const RECT = () =>
+  PathBuilder.fill().move_to("0%", "0%").line_to("100%", "0%").line_to("100%", "100%").line_to("0%", "100%").close().build();
+
+/** A layer that fills its (relative) parent with a gradient: 180 is top to bottom. */
+export function gradient(from, to, angle = 180) {
+  return window.paint_path(RECT(), Background.linear_gradient(angle, from, to)).absolute().top(0).left(0).size_full();
+}
+
+/** The root of every role: the skin's font, size and text color. */
+export function root(S, el) {
+  return el.font_family(uiFont(S)).text_size(S.size).text_color(S.text);
+}
+
+export function zoom() {
+  return Number(settings()?.zoom) || 1;
+}
+
+/** A contact's status icon, drawn from the skin's art. */
+export function statusIcon(S, state, size = 16) {
+  return image(art(S, `status-${state}.svg`)).flex_none().w(size).h(size);
+}
+
+/** A control inside a window_drag bar or a window keeps its own presses. */
+export function own(el) {
+  return el.on_mouse_down("left", (_e, cx) => cx.stop_propagation());
+}
+
+/** Where a popup should open: under the element the event hit, in window px. */
+export function below(e, height) {
+  const pos = e?.position;
+  const local = e?.local_position;
+
+  if (!pos || !local) return "pointer";
+
+  return { x: pos.x - local.x, y: pos.y - local.y + height * zoom() };
+}
+
+// ---- time
+
+export function clock(ms) {
+  const d = new Date(ms);
+  const pad = (n) => String(n).padStart(2, "0");
+
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+export function day(ms) {
+  const d = new Date(ms);
+  const pad = (n) => String(n).padStart(2, "0");
+
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+}
+
+// ---- sounds
+
+/** Plays one of the mod's sounds unless the person turned sounds off. */
+export function sfx(name) {
+  if (checking()) return;
+
+  if (settings()?.sounds?.enabled === false) return;
+
+  try {
+    playSound(common(`sounds/${name}.mp3`));
+  } catch {
+    // A missing or unplayable file must never break a render.
+  }
+}
+
+// ---- menus
+
+export const MENU = { row: 22, sep: 7, pad: 3, charW: 6.6, minW: 160 };
+
+function menuSize(items) {
+  let h = MENU.pad * 2;
+  let longest = 0;
+  let keys = 0;
+
+  for (const it of items) {
+    if (it.sep) {
+      h += MENU.sep;
+      continue;
+    }
+
+    h += MENU.row;
+    longest = Math.max(longest, plain(it.label).length);
+    keys = Math.max(keys, (it.shortcut ?? "").length);
+  }
+
+  const w = Math.max(MENU.minW, Math.ceil(longest * MENU.charW + (keys ? keys * MENU.charW + 24 : 0) + 56));
+
+  return { w, h };
+}
+
+/**
+ * Opens a popup menu (the menu role). items: [{ label, act, checked,
+ * disabled, shortcut, sep: true }]. `act` is data, run by perform().
+ */
+export function openMenu(items, at = "pointer") {
+  const { w, h } = menuSize(items);
+
+  return openOverlay({
+    mod: "retro-chat",
+    kind: "popup",
+    frame: "none",
+    width: w,
+    height: h,
+    at,
+    props: { role: "menu", items },
+  });
+}
+
+/** Opens one of the mod's dialogs as a window you can drag. */
+export function openDialog(kind, width = 360) {
+  return openOverlay({
+    mod: "retro-chat",
+    kind: "window",
+    frame: "none",
+    width,
+    key: `retro-chat-${kind}`,
+    props: { role: "dialog", kind },
+  });
+}
+
+/**
+ * Does what a menu item says. Menu items carry data, never code:
+ * { run: [command, args] }, { option: [key, value] }, { dialog: kind },
+ * { nudge: true }, { alertSounds: true }.
+ */
+export function perform(act) {
+  if (!act) return;
+
+  if (act.run) run(act.run[0], act.run[1] ?? {});
+
+  if (act.option) setOption(act.option[0], act.option[1]);
+
+  if (act.dialog) openDialog(act.dialog);
+
+  if (act.nudge) nudge(act.nudge === true ? null : act.nudge);
+
+  if (act.alertSounds) toggleAlertSounds();
+}
+
+// ---- nudges
+
+/** Shakes the given pane's conversation header (or the focused one) and buzzes. */
+export function nudge(pane) {
+  setShared("retro-chat.nudge", { pane: pane ?? null, at: Date.now() });
+  sfx("nudge");
+}
+
+// ---- layout options
+
+const isObject = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+
+/** The values an option may take, from the shown layout's declaration. */
+function allowed(key) {
+  const decl = layout()?.options?.[key];
+
+  if (!isObject(decl)) return null;
+
+  if (decl.kind === "switch") return [true, false];
+
+  if (decl.kind === "choice" && Array.isArray(decl.choices)) return decl.choices.map((c) => c?.value);
+
+  return null;
+}
+
+async function editSettings(change) {
+  const path = `${appHome()}/settings.json`;
+  const raw = await readTextFile(path);
+  const data = raw == null ? {} : JSON.parse(raw);
+
+  if (!isObject(data)) throw new Error("settings.json is not an object");
+
+  change(data);
+
+  await writeTextFile(path, `${JSON.stringify(data, null, 2)}\n`, raw);
+}
+
+/**
+ * Sets one of the shown layout's options, as Settings > Look would: in
+ * settings.json under layouts.<layout>.<key>. Only declared keys and values.
+ */
+export async function setOption(key, value) {
+  const name = shared("layout");
+  const values = allowed(key);
+
+  if (typeof name !== "string" || !values || !values.includes(value)) return;
+
+  if (layoutOptions()?.[key] === value) return;
+
+  try {
+    await editSettings((data) => {
+      const all = isObject(data.layouts) ? data.layouts : {};
+      const mine = isObject(all[name]) ? all[name] : {};
+
+      data.layouts = { ...all, [name]: { ...mine, [key]: value } };
+    });
+  } catch (err) {
+    notify({ title: t("settingsError"), body: String(err?.message ?? err), level: "error" });
+  }
+}
+
+// ---- Herdr's own alert sounds
+
+const ALERT_SOUNDS = { done: common("sounds/message.mp3"), blocked: common("sounds/nudge.mp3") };
+
+export function alertSoundsOn() {
+  const s = settings()?.sounds;
+
+  return s?.done === ALERT_SOUNDS.done && s?.blocked === ALERT_SOUNDS.blocked;
+}
+
+/**
+ * Points Herdr's done and blocked sounds at ours, or back to what they were.
+ * The previous values are kept in shared state so turning it off restores them.
+ */
+export async function toggleAlertSounds() {
+  const on = alertSoundsOn();
+
+  try {
+    await editSettings((data) => {
+      const sounds = isObject(data.sounds) ? { ...data.sounds } : {};
+
+      if (on) {
+        const prev = shared("retro-chat.prevSounds");
+
+        for (const k of ["done", "blocked"]) {
+          if (isObject(prev) && typeof prev[k] === "string") sounds[k] = prev[k];
+          else delete sounds[k];
+        }
+      } else {
+        setShared("retro-chat.prevSounds", { done: sounds.done ?? null, blocked: sounds.blocked ?? null });
+        sounds.done = ALERT_SOUNDS.done;
+        sounds.blocked = ALERT_SOUNDS.blocked;
+      }
+
+      data.sounds = sounds;
+    });
+  } catch (err) {
+    notify({ title: t("settingsError"), body: String(err?.message ?? err), level: "error" });
+  }
+}
