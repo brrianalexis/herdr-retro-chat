@@ -1,0 +1,8 @@
+{
+  "place": "none",
+  "overlay": { "frame": "none" },
+  "palette": [
+    { "title": "Retro Chat: send a nudge", "command": "retro-chat.nudge", "words": "buzz shake" },
+    { "title": "Retro Chat: next skin", "command": "retro-chat.next_skin", "words": "theme msn messenger" }
+  ]
+}
