@@ -8,6 +8,7 @@ import { agents, focused } from "herdr";
 import { skin } from "../core/skin.js";
 import { t } from "../core/i18n.js";
 import { root, clock, day } from "../core/kit.js";
+import { paneContactName } from "../core/model.js";
 
 export default class StatusBar {
   init() {}
@@ -18,15 +19,16 @@ export default class StatusBar {
     const all = agents();
     const f = focused();
     const agent = all.find((a) => a.focused) ?? (f?.pane ? all.find((a) => a.pane === f.pane) : null);
-    const name = agent ? agent.pane_name || agent.program?.name || agent.app || "" : "";
+    const name = agent ? paneContactName(agent.pane_name, agent.tab, agent.program, agent.app) : "";
     const online = all.length;
+
+    const typing = agent?.status === "working";
 
     let left = t("noConversation");
 
-    if (agent?.status === "working") left = t("typing", { name });
-    else if (agent?.since) left = t("lastMessage", { time: clock(agent.since), date: day(agent.since) });
-
-    const typing = agent?.status === "working";
+    if (typing) left = t("typing", { name });
+    else if (typeof agent?.since === "number") left = t("lastMessage", { time: clock(agent.since), date: day(agent.since) });
+    else if (agent) left = name;
 
     return root(
       S,

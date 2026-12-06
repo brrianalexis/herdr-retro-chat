@@ -6,10 +6,10 @@
 import { div, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { panes, props, run, shared, agents } from "herdr";
-import { skin, art } from "../core/skin.js";
+import { MOD, skin, art } from "../core/skin.js";
 import { t } from "../core/i18n.js";
 import { gradient, root, statusIcon, nudge } from "../core/kit.js";
-import { cleanTitle, stateOf } from "../core/model.js";
+import { cleanTitle, paneContactName, stateOf } from "../core/model.js";
 
 const SHAKE_MS = 900;
 
@@ -41,14 +41,16 @@ export default class Convo {
     this.lastNudge = 0;
     this.prevStatus = null;
     this.shakeUntil = 0;
+    this.shakePending = false;
   }
 
   shaking(p, cx) {
     const now = Date.now();
-    const n = shared("retro-chat.nudge");
+    const n = shared(`${MOD}.nudge`);
     const mine = n && typeof n.at === "number" && (n.pane === p.pane || (n.pane === null && p.focused));
 
-    if (mine && n.at !== this.lastNudge && now - n.at < SHAKE_MS) {
+    // A nudge from the future would shake forever: only fresh, past ones count.
+    if (mine && n.at !== this.lastNudge && n.at <= now && now - n.at < SHAKE_MS) {
       this.lastNudge = n.at;
       this.shakeUntil = n.at + SHAKE_MS;
     }
@@ -59,7 +61,14 @@ export default class Convo {
 
     const on = now < this.shakeUntil;
 
-    if (on) cx.timer.after(this.shakeUntil - now + 30, (cx) => cx.notify());
+    // One pending repaint at a time, however often this renders while shaking.
+    if (on && !this.shakePending) {
+      this.shakePending = true;
+      cx.timer.after(this.shakeUntil - now + 30, (cx) => {
+        this.shakePending = false;
+        cx.notify();
+      });
+    }
 
     return on;
   }
@@ -74,7 +83,7 @@ export default class Convo {
 
     const agent = p.terminal ? agents().find((a) => a.pane === p.pane) : null;
     const state = p.terminal ? stateOf(p.status, agent?.since ?? null) : "online";
-    const name = p.name || p.program?.name || p.title || "";
+    const name = paneContactName(p.name, p.tab, p.program, agent?.app);
     const live = cleanTitle(p.title);
     const message = live && live !== name && !/^[~/]/.test(live) ? live : p.cwd ?? "";
     const shake = this.shaking(p, cx);
