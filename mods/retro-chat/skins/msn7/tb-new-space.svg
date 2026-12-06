@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="24" height="24" viewBox="0 0 24 24">
-<defs>
-<linearGradient id="fb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset="0.6" stop-color="#f5c850"/><stop offset="1" stop-color="#b8860b"/></linearGradient>
-<linearGradient id="ft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5c850"/><stop offset="1" stop-color="#b8860b"/></linearGradient>
-<radialGradient id="pl" cx="0.38" cy="0.3" r="0.8" fx="0.38" fy="0.3"><stop offset="0" stop-color="#b8f58a"/><stop offset="0.55" stop-color="#3fae1a"/><stop offset="1" stop-color="#1f6a08"/></radialGradient>
-</defs>
-<path d="M2.5 6.5V4.5Q2.5 3.5 3.5 3.5H8.5L10.5 5.5H18.5Q19.5 5.5 19.5 6.5V8.5H2.5Z" fill="url(#ft)" stroke="#8a6408" stroke-linejoin="round"/><rect x="1.5" y="7.5" width="19" height="12" rx="1" fill="url(#fb)" stroke="#8a6408"/><rect x="2.5" y="8.5" width="17" height="1" fill="#ffffff" opacity="0.7"/><circle cx="17.5" cy="17.5" r="5.5" fill="#ffffff"/><circle cx="17.5" cy="17.5" r="4.5" fill="url(#pl)" stroke="#1f6a08"/><rect x="14.5" y="16.5" width="6" height="2" fill="#ffffff"/><rect x="16.5" y="14.5" width="2" height="6" fill="#ffffff"/>
-</svg>

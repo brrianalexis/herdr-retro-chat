@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="24" height="24" viewBox="0 0 24 24">
-<defs>
-<radialGradient id="pal" cx="0.4" cy="0.35" r="0.75" fx="0.4" fy="0.35"><stop offset="0" stop-color="#fff3d6"/><stop offset="0.6" stop-color="#f0cf8e"/><stop offset="1" stop-color="#c89a4a"/></radialGradient>
-</defs>
-<path d="M12 2.5C17.5 2.5 21.5 6 21.5 11C21.5 14.5 19 15.5 17 15C15 14.5 13.8 15.6 14.6 17.4C15.4 19.3 14.2 21.5 11.5 21.5C6 21.5 2.5 17.5 2.5 12C2.5 6.5 6.5 2.5 12 2.5Z" fill="url(#pal)" stroke="#8f6420"/><circle cx="8" cy="8.5" r="2" fill="#e8301c" stroke="#9a0c00" stroke-width="0.6"/><circle cx="13" cy="6.5" r="2" fill="#ffc21a" stroke="#b07a00" stroke-width="0.6"/><circle cx="17.5" cy="9.5" r="2" fill="#3fae1a" stroke="#1f6a08" stroke-width="0.6"/><circle cx="7" cy="14" r="2" fill="#2f6fd9" stroke="#153f86" stroke-width="0.6"/><circle cx="11" cy="17.5" r="1.6" fill="#ffffff" stroke="#8f6420" stroke-width="0.8"/><path d="M22 13L15.2 19.8" stroke="#8f5a1e" stroke-width="2" stroke-linecap="round"/><path d="M15.6 19.4L14.2 20.8Q13.2 21.8 12.4 21.6Q13.4 20.8 13.4 19.6Z" fill="#3a3a3a"/>
-</svg>
