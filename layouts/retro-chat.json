@@ -2,7 +2,7 @@
   "id": "root",
   "type": "column",
   "title": "Retro Chat",
-  "preview": "layouts/retro-chat.png",
+  "preview": "layouts/retro-chat.svg",
   "theme": "retro-chat",
   "titlebar": "none",
   "traffic_lights": [12, 9],
