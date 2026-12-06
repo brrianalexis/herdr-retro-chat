@@ -76,6 +76,8 @@ export default {
   // The pictures a tinted program glyph sits on when its program has no tile.
   picture: { tile: "#5d93e0", glyph: "#ffffff", border: "#00000040" },
 
+  sounds: ["message", "online", "offline"],
+
 
   strings: {
     en: {
