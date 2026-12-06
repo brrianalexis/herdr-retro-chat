@@ -81,6 +81,8 @@ export default {
   toast: { title: "#4a1f8a", text: "#1d1230", link: "#5a2ca0", band: "#d9c8f5", border: "#6a3bb5", radius: 6 },
   dialog: { bg: "#f6f1fd", border: "#6a3bb5", button: "#ffe680", buttonBorder: "#c79a00" },
 
+  sounds: ["nudge"],
+
   strings: {
     en: {
       online: "Available",
