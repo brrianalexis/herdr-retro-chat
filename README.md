@@ -1,34 +1,72 @@
-# herdr-retro-chat
+# Retro Chat for Herdr
 
-A Herdr layout with switchable skins, each one a homage to a chat app from the 90s and 00s. Agents are your contacts: their status, what they are doing, and a sound when they need you.
+A [Herdr](https://herdr.dev) layout that turns the window into a 2000s instant messenger. Your agents are your contacts: their status follows what they're doing, a pop-up says when one signs in, and the conversation window shakes when one needs you.
+
+![Retro Chat](layouts/retro-chat.svg)
 
 ## Skins
 
-| Skin | Homage to | Status |
-|---|---|---|
-| `msn7` | MSN Messenger 7 (2005) | planned, first |
-| `wlm85` | Windows Live Messenger 8.5 (2007) | planned, second |
+Pick one in Settings > Look, from Tools > Skin inside the window, or with the palette's "Retro Chat: next skin".
 
-Candidates for later: Windows Live Messenger 2009, ICQ, AIM, Yahoo! Messenger, mIRC.
+| Skin | Homage to |
+|---|---|
+| `msn7` | Messenger 7 (2005): Windows XP blues, buddy status icons |
+| `wlm85` | Live Messenger 8.5 (2007): Vista sky blues, glossy status pills, a search box |
 
-## How it is built
+The same layout also offers English or Spanish labels, grouping contacts by space or by status, and sign-in alerts on or off.
 
-- One mod, `mods/retro-chat/`, holds all the logic: contact list, status mapping, pane header, tabs, toasts, sounds.
-- Each skin lives in `mods/retro-chat/skins/<skin>/` and only defines the look: colors, gradients, assets, sizes, and row variants.
-- One layout per skin, `layouts/<skin>.json`, mounts the same mod with `props: { skin: "<skin>" }` and names its own theme in `themes/<skin>.json`.
-- Switching skin is switching layout. Terminals and agents keep running.
+## What you see
+
+- **Title bar** with the skin's gradient.
+- **Menu bar**: File (spaces and tabs), Contacts (start an agent this computer has, grouping), Actions (next contact, nudge, split, enlarge, close), Tools (skin, language, alerts, options), Help.
+- **Contact list**: your picture framed in your overall status, your name and the shown space as your personal message, an envelope with how many agents finished while you weren't looking, then your agents grouped by space (or by status). Plain terminals sit under Offline. The banner closes the column.
+- **Conversation tabs**: the shown space's tabs, each with its most urgent status.
+- **Conversation window**: every pane gets a header with "To: <agent> (<status>)" and a toolbar: invite (split right), split down, enlarge, nudge and close.
+- **Status bar**: "<agent> is typing a message..." while the focused agent works, else when its last message came in.
+
+## How agents map to statuses
+
+| Herdr | Messenger |
+|---|---|
+| working | Busy |
+| blocked | Needs you: the row flashes and the conversation window shakes |
+| done | New message (counts in the envelope) |
+| idle | Online, then Away after 15 minutes |
+| plain terminal | Offline |
+
+## Install
+
+```sh
+git clone https://github.com/brrianalexis/herdr-retro-chat
+cd herdr-retro-chat
+sh install.sh           # copies the files into ~/.config/herdr-app
+sh install.sh --link    # or symlinks them, to hack on it
+sh install.sh --remove  # takes them out again
+```
+
+Then pick Retro Chat in Settings > Look. `HERDR_APP_HOME` selects another Herdr home. The script never replaces files it didn't install.
+
+## What it touches
+
+- It reads Herdr's own state (spaces, tabs, panes, agents) and runs Herdr commands when you click.
+- Contacts > Start an agent asks Herdr which agents this computer has (`knownAgents`), which runs a check in your shell.
+- Changing an option from the menus writes `settings.json` in the Herdr home, under `layouts.retro-chat`, exactly as Settings > Look does.
+- Tools > "Use retro sounds for Herdr alerts" points `settings.json`'s `sounds.done` and `sounds.blocked` at this mod's sounds, and turning it off puts back what was there.
+- It makes no network requests and runs no programs of its own.
 
 ## Layout of this repo
 
-It mirrors the Herdr home (`~/.config/herdr-app/`), so installing is copying or linking these folders there.
+It mirrors the Herdr home, so installing is copying these folders there.
 
 ```
-layouts/             one JSON per skin
-themes/              one terminal and panel theme per skin
-mods/retro-chat/     the mod and its skins
-references/          local screenshots for visual reference (not committed)
+layouts/retro-chat.json   the layout, with its options
+layouts/retro-chat.svg    its picture in Settings
+themes/retro-chat.json    the light theme
+mods/retro-chat/          the mod: main.js, core/, roles/, skins/, sounds/, fonts/, art/
 ```
 
-## Assets
+`mods/retro-chat/art/generate.py` redraws every SVG and `mods/retro-chat/art/sounds.sh` resynthesizes every sound (needs ffmpeg).
 
-All art and sounds are redrawn or recreated for this project. Nothing is copied from the original apps.
+## Credits
+
+All art and sounds are original, drawn and synthesized for this project. The wlm85 skin uses [Selawik](https://github.com/microsoft/Selawik) (SIL Open Font License 1.1). Messenger, MSN and Windows Live are trademarks of Microsoft; this project is a homage and isn't affiliated with or endorsed by Microsoft.
