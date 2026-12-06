@@ -1,0 +1,18 @@
+{
+  "name": "mIRC",
+  "year": 1999,
+  "order": 60,
+  "description": "The IRC client: text first, a nick list on the right, a switchbar of windows and plain gray chrome.",
+  "layout": {
+    "tree": "tree.json",
+    "nodes": {
+      "root": {
+        "background": "#c0c0c0",
+        "traffic_lights": [10, 6],
+        "font": "PxPlus IBM VGA 8x16",
+        "font_size": 16,
+        "terminal_padding": [3, 4]
+      }
+    }
+  }
+}
