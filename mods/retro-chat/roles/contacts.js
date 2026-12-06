@@ -406,7 +406,7 @@ export default class Contacts {
               .h_full()
               .justify_center()
               .items_end()
-              .child(div().font_family(S.titleFont ?? uiFont(S)).font_weight(700).text_size(18).text_color(b.text).child("Messenger"))
+              .child(div().font_family(S.titleFont ?? uiFont(S)).font_weight(700).text_size(18).text_color(b.text).child(t("brand")))
               .child(div().text_size(10).text_color(b.sub).child("Retro Chat for Herdr")),
           ),
       );

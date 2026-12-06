@@ -1,4 +1,5 @@
-// The window's title bar: the skin's gradient, our logo and "Messenger".
+// The window's title bar: the skin's gradient, our logo and the skin's brand
+// word ("Messenger", unless its strings say otherwise).
 // On macOS the system's traffic lights sit at its left; elsewhere it draws
 // minimize, maximize and close itself.
 
@@ -6,6 +7,7 @@ import { div, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { run, window as appWindow, nextCommand } from "herdr";
 import { skin, art, uiFont } from "../core/skin.js";
+import { t } from "../core/i18n.js";
 import { gradient, own, root, nudge, nextSkinId, switchSkin } from "../core/kit.js";
 
 function control(S, id, glyph, command) {
@@ -60,7 +62,7 @@ export default class TitleBar {
       .text_size(tb.size)
       .text_color(tb.text)
       .when(tb.bold, (el) => el.font_weight(700))
-      .child("Messenger");
+      .child(t("brand"));
 
     let bar = h_flex()
       .id("titlebar")

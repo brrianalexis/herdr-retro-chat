@@ -1,0 +1,41 @@
+{
+  "name": "ICQ Contact List",
+  "year": 2001,
+  "order": 40,
+  "description": "The flower-era contact list: a white list under green and white Windows chrome, a flower per status, Online and Offline apart.",
+  "layout": {
+    "nodes": {
+      "root": {
+        "background": "#dfe9d8"
+      },
+      "body": {
+        "divider": {
+          "width": 1,
+          "color": "#6f8f68",
+          "hover": "#2f8a1c"
+        }
+      },
+      "sidebar": {
+        "size": {
+          "px": 250
+        },
+        "min": 200
+      },
+      "main": {
+        "background": "#dfe9d8",
+        "content": {
+          "pane": {
+            "border": {
+              "width": 1,
+              "color": "#6f8f68"
+            },
+            "focus": {
+              "width": 1,
+              "color": "#2f8a1c"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -84,7 +84,7 @@ checks this; a missing one shows up as a broken role). Beyond those:
 | `font`, `fallbackFont`, `titleFont`, `size` | UI font, the font to use while it's missing, title font, base size in px |
 | `strip` | `null`, or the colored strip left of the list (msn7) |
 | `search` | `null`, or the search box over the list (wlm85) |
-| `strings` | `{ en: { key: "text" }, es: { ... } }`: replaces any label in `core/i18n.js`. ICQ says `busy: "Occupied"` |
+| `strings` | `{ en: { key: "text" }, es: { ... } }`: replaces any label in `core/i18n.js`. ICQ says `busy: "Occupied"`. `brand` is the word in the title bar, pop-ups and banner ("Messenger"), and `aboutDisclaimer` names whose trademark the skin evokes |
 | `features.idle` | `true` shows "(idle 15m)" after quiet contacts (AIM). Reword with `strings.idle` |
 | `features.statusIcons` | `false` hides status icons next to names (mIRC) |
 | `prefix` | `{ blocked: "@", busy: "+" }`: written before names by state (mIRC) |
@@ -127,7 +127,8 @@ The roles and their methods you can override:
 Helpers live in `core/kit.js` (`gradient`, `statusIcon`, `nick`,
 `idleText`, `openMenu`, `sfx`, ...) and `core/model.js` (the contact
 list). Read the base role before overriding it: keep its ids, clicks and
-keyboard behavior. Style hovers (`.hover()`) don't fire inside popups:
+keyboard behavior. A redrawn contact row takes its clicks from
+`openContact` and `contactMenu`, which `roles/contacts.js` exports. Style hovers (`.hover()`) don't fire inside popups:
 use `on_hover` with state, as `roles/menu.js` does.
 
 ## Art
@@ -162,6 +163,8 @@ in `mods/retro-chat/sounds/`. A skin may bring its own: put
 `skins/<id>/sounds/<name>.mp3` and list the names in `sounds` in
 `skin.js`. Synthesize them (see `art/sounds.sh`, ffmpeg with `aevalsrc`,
 no samples) from `skins/<id>/sounds.sh`, so they can be regenerated.
+With Tools > "Retro sounds for Herdr alerts" on, Herdr's done alert plays
+the skin's `message` and its blocked alert the skin's `nudge`.
 Keep them short (under 1.5s) and peaking around -3 dBFS.
 
 ## Fonts

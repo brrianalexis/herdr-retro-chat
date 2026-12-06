@@ -117,6 +117,13 @@ export function day(ms) {
 
 // ---- sounds
 
+/** A sound's file: the skin's own when it lists the sound in `sounds`, else the shared one. */
+function soundFile(S, name) {
+  const own = Array.isArray(S.sounds) && S.sounds.includes(name);
+
+  return own ? art(S, `sounds/${name}.mp3`) : common(`sounds/${name}.mp3`);
+}
+
 /**
  * Plays one of the mod's sounds unless the person turned sounds off. A skin
  * that lists the sound in `sounds` plays its own (skins/<id>/sounds/).
@@ -126,11 +133,8 @@ export function sfx(name) {
 
   if (settings()?.sounds?.enabled === false) return;
 
-  const S = skin();
-  const own = Array.isArray(S.sounds) && S.sounds.includes(name);
-
   try {
-    playSound(own ? art(S, `sounds/${name}.mp3`) : common(`sounds/${name}.mp3`));
+    playSound(soundFile(skin(), name));
   } catch {
     // A missing or unplayable file must never break a render.
   }
@@ -322,6 +326,11 @@ export async function switchSkin(id) {
         next[from] = rest;
       }
 
+      // Retro alert sounds follow the skin: the new one may bring its own.
+      if (isObject(data.sounds) && ALERT_KEYS.every((k) => ourAlertSound(data.sounds[k]))) {
+        data.sounds = { ...data.sounds, ...alertSounds(SKINS[id]) };
+      }
+
       data.layouts = next;
     }, to);
   } catch (err) {
@@ -341,8 +350,18 @@ export function nextSkinId() {
 
 // ---- Herdr's own alert sounds
 
-const ALERT_SOUNDS = { done: common("sounds/message.mp3"), blocked: common("sounds/nudge.mp3") };
-const ALERT_KEYS = ["done", "blocked"];
+const ALERT_NAMES = { done: "message", blocked: "nudge" };
+const ALERT_KEYS = Object.keys(ALERT_NAMES);
+
+/** The files Herdr's alerts play with retro sounds on: the skin's own where it brings them. */
+function alertSounds(S) {
+  return Object.fromEntries(ALERT_KEYS.map((k) => [k, soundFile(S, ALERT_NAMES[k])]));
+}
+
+/** Whether a settings.json sound is one of ours, the shared one or any skin's. */
+function ourAlertSound(v) {
+  return ALERT_KEYS.some((k) => Object.values(SKINS).some((S) => soundFile(S, ALERT_NAMES[k]) === v));
+}
 
 // A sound path worth putting back: plain text, no climbing out of folders.
 const soundPath = (v) => typeof v === "string" && v.length < 1024 && !/[\p{Cc}]/u.test(v) && !v.split(/[\\/]/).includes("..");
@@ -350,7 +369,7 @@ const soundPath = (v) => typeof v === "string" && v.length < 1024 && !/[\p{Cc}]/
 export function alertSoundsOn() {
   const s = settings()?.sounds;
 
-  return ALERT_KEYS.every((k) => s?.[k] === ALERT_SOUNDS[k]);
+  return ALERT_KEYS.every((k) => ourAlertSound(s?.[k]));
 }
 
 /**
@@ -368,7 +387,8 @@ export async function toggleAlertSounds() {
       const sounds = isObject(data.sounds) ? { ...data.sounds } : {};
       const all = isObject(data.layouts) ? data.layouts : {};
       const mine = isObject(all[name]) ? { ...all[name] } : {};
-      const on = ALERT_KEYS.every((k) => sounds[k] === ALERT_SOUNDS[k]);
+      const on = ALERT_KEYS.every((k) => ourAlertSound(sounds[k]));
+      const ours = alertSounds(skin());
 
       if (on) {
         const prev = isObject(mine.prev_sounds) ? mine.prev_sounds : {};
@@ -383,9 +403,9 @@ export async function toggleAlertSounds() {
         const prev = {};
 
         for (const k of ALERT_KEYS) {
-          if (soundPath(sounds[k]) && sounds[k] !== ALERT_SOUNDS[k]) prev[k] = sounds[k];
+          if (soundPath(sounds[k]) && !ourAlertSound(sounds[k])) prev[k] = sounds[k];
 
-          sounds[k] = ALERT_SOUNDS[k];
+          sounds[k] = ours[k];
         }
 
         mine.prev_sounds = prev;
