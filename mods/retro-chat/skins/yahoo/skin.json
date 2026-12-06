@@ -1,0 +1,36 @@
+{
+  "name": "Yahoo! Messenger",
+  "year": 2004,
+  "order": 50,
+  "description": "The purple and yellow messenger of 2002 to 2006: smiley statuses, a tab strip over the list, round buttons and a Buzz!",
+  "layout": {
+    "nodes": {
+      "root": {
+        "background": "#e6dcf6"
+      },
+      "body": {
+        "divider": {
+          "width": 1,
+          "color": "#a58fd0",
+          "hover": "#6a3bb5"
+        }
+      },
+      "main": {
+        "background": "#e6dcf6",
+        "content": {
+          "pane": {
+            "border": {
+              "width": 1,
+              "color": "#a58fd0"
+            },
+            "focus": {
+              "width": 1,
+              "color": "#6a3bb5"
+            },
+            "radius": 5
+          }
+        }
+      }
+    }
+  }
+}

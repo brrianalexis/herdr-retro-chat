@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="16" height="16" viewBox="0 0 16 16">
+<defs>
+<linearGradient id="env" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4d6f7"/></linearGradient>
+<radialGradient id="f-yellow" cx="0.38" cy="0.3" r="0.8" fx="0.38" fy="0.3"><stop offset="0" stop-color="#fffbc4"/><stop offset="0.55" stop-color="#ffd426"/><stop offset="1" stop-color="#f2a200"/></radialGradient>
+</defs>
+<rect x="1.5" y="3.5" width="13" height="9.5" rx="1.6" fill="url(#env)" stroke="#4a1f8a"/><path d="M2.2 12.4L6.4 8.4M13.8 12.4L9.6 8.4" fill="none" stroke="#b79be6" stroke-width="0.8"/><path d="M2 4.3L8 9.2L14 4.3" fill="none" stroke="#4a1f8a" stroke-linejoin="round"/><circle cx="12.6" cy="4.2" r="3" fill="#ffffff"/><circle cx="12.6" cy="4.2" r="2.3" fill="url(#f-yellow)" stroke="#a86a00" stroke-width="0.7"/>
+</svg>
