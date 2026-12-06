@@ -45,6 +45,7 @@ Top to bottom, left to right, at zoom 1:
 
 - Create text input state (`InputState.new`) in `init`, never in render: switching skins live renders the search box for the first time.
 - Option changes from the mod's menus write `settings.json` (`layouts.<layout name>.<key>`, the name from `shared("layout")`) with a read-then-conditional-write, and only for declared keys and values. The alert-sounds toggle keeps the replaced paths in the same write, under `prev_sounds`, and only restores ones without control characters or `..`.
+- Herdr doesn't reread `settings.json` when a mod writes it: after the write, run `layout.switch` with the shown layout's name so the new options (and sounds) apply.
 - The layout's `set` can't change the theme, so both skins share one light theme; per-skin colors live in the mods and in the `set` patches.
 - Herdr sizes notification pop-ups itself (about 70px tall): the toast fits two text lines.
 - Sign-in alerts compare the agent list between renders; the first render only records it. More than three at once get one summary pop-up.
