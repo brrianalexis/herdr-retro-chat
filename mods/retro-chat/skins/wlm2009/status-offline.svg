@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="16" height="16" viewBox="0 0 16 16">
+<defs>
+<linearGradient id="ring" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f5f7"/><stop offset="0.5" stop-color="#bcc4cb"/><stop offset="1" stop-color="#8a939b"/></linearGradient>
+<linearGradient id="pane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f3f5f7"/></linearGradient>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.1"/></linearGradient>
+</defs>
+<rect x="0.6" y="0.6" width="14.8" height="14.8" rx="5" fill="none" stroke="#bcc4cb" stroke-width="1.2" opacity="0.3"/><rect x="1.8" y="1.8" width="12.4" height="12.4" rx="4" fill="url(#ring)" stroke="#78818a" stroke-width="0.8"/><path d="M5.4 2.6H10.6Q13.4 2.6 13.4 5.4V7.2H2.6V5.4Q2.6 2.6 5.4 2.6Z" fill="url(#gloss)"/><rect x="4.4" y="4.4" width="7.2" height="7.2" rx="2" fill="url(#pane)" stroke="#78818a" stroke-width="0.6" stroke-opacity="0.7"/>
+</svg>

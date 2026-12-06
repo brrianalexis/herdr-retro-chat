@@ -1,0 +1,46 @@
+{
+  "name": "Live Messenger 2009",
+  "year": 2009,
+  "order": 80,
+  "description": "The Windows 7-era messenger: a scene behind your picture, round glass frames that glow with your status, light and airy.",
+  "layout": {
+    "nodes": {
+      "root": {
+        "background": "#eaf7fa"
+      },
+      "body": {
+        "divider": {
+          "width": 1,
+          "color": "#b5dbe7",
+          "hover": "#4fb3d1"
+        }
+      },
+      "sidebar": {
+        "size": {
+          "px": 290
+        }
+      },
+      "main": {
+        "background": "#eaf7fa",
+        "padding": [
+          8,
+          8
+        ],
+        "content": {
+          "pane": {
+            "border": {
+              "width": 1,
+              "color": "#b5dbe7"
+            },
+            "focus": {
+              "width": 1,
+              "color": "#4fb3d1"
+            },
+            "radius": 6,
+            "gap": 8
+          }
+        }
+      }
+    }
+  }
+}
