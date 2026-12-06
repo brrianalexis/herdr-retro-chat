@@ -30,7 +30,8 @@ const ALERT_LIMIT = 3;
 
 const STATE_LABEL = { online: "online", busy: "busy", away: "away", blocked: "blocked", done: "done", offline: "offline" };
 
-function userName() {
+/** The person's name as the list shows it: their home folder's. */
+export function userName() {
   const h = String(home() ?? "");
   const base = h.split(/[\\/]/).filter(Boolean).pop() ?? "";
 
@@ -38,7 +39,7 @@ function userName() {
 }
 
 /** Opens a contact's conversation: agents through agent.focus, terminals by place. */
-function openContact(c) {
+export function openContact(c) {
   if (c.kind === "agent") {
     run("agent.focus", { terminal: c.address });
 
@@ -52,7 +53,8 @@ function openContact(c) {
   run("pane.focus", { pane: c.pane });
 }
 
-function contactMenu(c) {
+/** A contact's right-click menu: open, pin, rename, nudge, close. */
+export function contactMenu(c) {
   const items = [{ label: t("open"), act: c.kind === "agent" ? { run: ["agent.focus", { terminal: c.address }] } : { run: ["pane.focus", { pane: c.pane }] } }];
 
   if (c.kind === "agent") {
