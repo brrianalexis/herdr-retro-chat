@@ -1,0 +1,9 @@
+{
+  "name": "Messenger 7",
+  "year": 2005,
+  "order": 10,
+  "description": "The blue XP-era messenger: glossy title bar, buddy icons, a contact list with group boxes.",
+  "layout": {
+    "nodes": {}
+  }
+}

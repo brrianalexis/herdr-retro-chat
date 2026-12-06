@@ -1,10 +1,8 @@
 // Live Messenger 8.5 (2007): soft Vista sky blues, glossy status pills,
 // colored picture frames, a search box over the list and rounded selections.
 
+// Tokens only: this file must not import anything (core/skin.js loads it).
 export default {
-  id: "wlm85",
-  name: "Live Messenger 8.5",
-  year: 2007,
   font: "Selawik",
   fallbackFont: "Tahoma",
   titleFont: "Selawik",

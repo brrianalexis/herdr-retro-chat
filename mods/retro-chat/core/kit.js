@@ -17,7 +17,7 @@ import {
   notify,
   checking,
 } from "herdr";
-import { MOD, art, common, uiFont } from "./skin.js";
+import { MOD, SKINS, art, common, skin, uiFont } from "./skin.js";
 import { plain, t } from "./i18n.js";
 import { safeText } from "./model.js";
 
@@ -153,7 +153,7 @@ export function openDialog(kind, width = 360) {
 /**
  * Does what a menu item says. Menu items carry data, never code:
  * { run: [command, args] }, { option: [key, value] }, { dialog: kind },
- * { nudge: true }, { alertSounds: true }.
+ * { nudge: true }, { alertSounds: true }, { skin: id }.
  * Resolves once settings writes are done: a popup must stay open until
  * then, because closing it stops its pending work.
  */
@@ -167,6 +167,8 @@ export async function perform(act) {
   if (act.nudge) nudge(act.nudge === true ? null : act.nudge);
 
   if (act.option) await setOption(act.option[0], act.option[1]);
+
+  if (act.skin) await switchSkin(act.skin);
 
   if (act.alertSounds) await toggleAlertSounds();
 }
@@ -197,10 +199,11 @@ function allowed(key) {
 }
 
 /**
- * Changes settings.json and shows the layout again: Herdr doesn't reread
- * the file when a mod writes it, and showing a layout loads its options.
+ * Changes settings.json, then shows a layout (by default the shown one):
+ * Herdr doesn't reread the file when a mod writes it, and showing a layout
+ * loads its options.
  */
-async function editSettings(change) {
+async function editSettings(change, show = shared("layout")) {
   const path = `${appHome()}/settings.json`;
   const raw = await readTextFile(path);
   const data = raw == null ? {} : JSON.parse(raw);
@@ -211,9 +214,7 @@ async function editSettings(change) {
 
   await writeTextFile(path, `${JSON.stringify(data, null, 2)}\n`, raw);
 
-  const name = shared("layout");
-
-  if (typeof name === "string") run("layout.switch", { name });
+  if (typeof show === "string") run("layout.switch", { name: show });
 }
 
 /**
@@ -238,6 +239,59 @@ export async function setOption(key, value) {
   } catch (err) {
     notify({ title: t("settingsError"), body: t("settingsErrorBody", { reason: safeText(err?.message ?? err).replace(/[.\s]+$/, "") }), level: "error" });
   }
+}
+
+// ---- skins
+
+// The options every skin's layout declares, carried along when switching.
+const CARRIED = ["language", "group_by", "contact_alerts"];
+
+/**
+ * Shows another skin: its layout, with this layout's language, grouping and
+ * alerts copied over in the same settings.json write, so they stay put.
+ */
+export async function switchSkin(id) {
+  if (!Object.hasOwn(SKINS, id) || skin().id === id) return;
+
+  const from = shared("layout");
+  const to = SKINS[id].layout;
+  const now = layoutOptions() ?? {};
+
+  try {
+    await editSettings((data) => {
+      const all = isObject(data.layouts) ? data.layouts : {};
+      const mine = isObject(all[to]) ? { ...all[to] } : {};
+
+      for (const key of CARRIED) {
+        if (Object.hasOwn(now, key)) mine[key] = now[key];
+      }
+
+      const next = { ...all, [to]: mine };
+
+      // Herdr's alert sounds are global: the sounds they replaced move along,
+      // so turning retro sounds off from the new skin can put them back.
+      if (typeof from === "string" && isObject(all[from]) && isObject(all[from].prev_sounds)) {
+        const { prev_sounds: prev, ...rest } = all[from];
+
+        mine.prev_sounds = prev;
+        next[from] = rest;
+      }
+
+      data.layouts = next;
+    }, to);
+  } catch (err) {
+    notify({ title: t("settingsError"), body: t("settingsErrorBody", { reason: safeText(err?.message ?? err).replace(/[.\s]+$/, "") }), level: "error" });
+
+    // Still show the skin: only the carried options were lost.
+    if (from !== to) run("layout.switch", { name: to });
+  }
+}
+
+/** The skin after the shown one, in menu order. */
+export function nextSkinId() {
+  const ids = Object.keys(SKINS);
+
+  return ids[(ids.indexOf(skin().id) + 1) % ids.length];
 }
 
 // ---- Herdr's own alert sounds

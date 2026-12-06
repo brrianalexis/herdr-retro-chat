@@ -1,0 +1,35 @@
+{
+  "name": "Live Messenger 8.5",
+  "year": 2007,
+  "order": 20,
+  "description": "The Vista-era redesign: pale blues, glass highlights, a search box over the list.",
+  "layout": {
+    "nodes": {
+      "root": {
+        "background": "#e3f0fb"
+      },
+      "body": {
+        "divider": {
+          "width": 1,
+          "color": "#a9c6e2",
+          "hover": "#5b9bd5"
+        }
+      },
+      "main": {
+        "background": "#e3f0fb",
+        "content": {
+          "pane": {
+            "border": {
+              "width": 1,
+              "color": "#a9c6e2"
+            },
+            "focus": {
+              "width": 1,
+              "color": "#5b9bd5"
+            }
+          }
+        }
+      }
+    }
+  }
+}

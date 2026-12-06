@@ -1,0 +1,176 @@
+{
+  "id": "root",
+  "type": "column",
+  "titlebar": "none",
+  "traffic_lights": [
+    12,
+    9
+  ],
+  "toast": "retro-chat",
+  "background": "#d6e4f5",
+  "options": {
+    "language": {
+      "kind": "choice",
+      "label": "Language",
+      "description": "The language of the window's labels.",
+      "default": "en",
+      "choices": [
+        {
+          "value": "en",
+          "label": "English"
+        },
+        {
+          "value": "es",
+          "label": "Español"
+        }
+      ]
+    },
+    "group_by": {
+      "kind": "choice",
+      "label": "Group contacts by",
+      "description": "How the contact list groups your agents.",
+      "default": "space",
+      "choices": [
+        {
+          "value": "space",
+          "label": "Space"
+        },
+        {
+          "value": "status",
+          "label": "Status"
+        }
+      ]
+    },
+    "contact_alerts": {
+      "kind": "switch",
+      "label": "Sign-in alerts",
+      "description": "A pop-up and a sound when an agent starts or exits.",
+      "default": true
+    }
+  },
+  "children": [
+    {
+      "id": "titlebar",
+      "type": "block",
+      "content": {
+        "mod": "retro-chat",
+        "props": {
+          "role": "titlebar"
+        }
+      },
+      "size": {
+        "px": 30
+      },
+      "window_drag": true
+    },
+    {
+      "id": "menubar",
+      "type": "block",
+      "content": {
+        "mod": "retro-chat",
+        "props": {
+          "role": "menubar"
+        }
+      },
+      "size": {
+        "px": 22
+      }
+    },
+    {
+      "id": "body",
+      "type": "row",
+      "divider": {
+        "width": 1,
+        "color": "#7f9db9",
+        "hover": "#316ac5"
+      },
+      "children": [
+        {
+          "id": "sidebar",
+          "type": "block",
+          "content": {
+            "mod": "retro-chat",
+            "props": {
+              "role": "contacts"
+            }
+          },
+          "size": {
+            "px": 280
+          },
+          "min": 220,
+          "max": 440
+        },
+        {
+          "id": "work",
+          "type": "column",
+          "resizable": false,
+          "children": [
+            {
+              "id": "tabs",
+              "type": "block",
+              "content": {
+                "mod": "retro-chat",
+                "props": {
+                  "role": "tabs"
+                }
+              },
+              "size": {
+                "px": 30
+              }
+            },
+            {
+              "id": "main",
+              "type": "block",
+              "background": "#d6e4f5",
+              "padding": [
+                6,
+                6
+              ],
+              "content": {
+                "tab": "active",
+                "pane": {
+                  "header": {
+                    "content": {
+                      "mod": "retro-chat",
+                      "props": {
+                        "role": "convo"
+                      }
+                    },
+                    "height": 36,
+                    "position": "top",
+                    "reveal": "always"
+                  },
+                  "background": "#ffffff",
+                  "border": {
+                    "width": 1,
+                    "color": "#7f9db9"
+                  },
+                  "focus": {
+                    "width": 1,
+                    "color": "#316ac5"
+                  },
+                  "radius": 0,
+                  "gap": 6,
+                  "lone": true
+                }
+              }
+            },
+            {
+              "id": "statusbar",
+              "type": "block",
+              "content": {
+                "mod": "retro-chat",
+                "props": {
+                  "role": "statusbar"
+                }
+              },
+              "size": {
+                "px": 22
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

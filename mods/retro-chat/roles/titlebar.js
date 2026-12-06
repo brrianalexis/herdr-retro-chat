@@ -5,8 +5,8 @@
 import { div, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { run, window as appWindow, nextCommand } from "herdr";
-import { skin, art, uiFont, SKIN_IDS } from "../core/skin.js";
-import { gradient, own, root, setOption, nudge } from "../core/kit.js";
+import { skin, art, uiFont } from "../core/skin.js";
+import { gradient, own, root, nudge, nextSkinId, switchSkin } from "../core/kit.js";
 
 function control(S, id, glyph, command) {
   return own(
@@ -37,12 +37,7 @@ export default class TitleBar {
 
         if (c === "nudge") nudge(null);
 
-        if (c === "next_skin") {
-          const S = skin();
-          const next = SKIN_IDS[(SKIN_IDS.indexOf(S.id) + 1) % SKIN_IDS.length];
-
-          await setOption("skin", next);
-        }
+        if (c === "next_skin") await switchSkin(nextSkinId());
 
         cx.notify();
       }

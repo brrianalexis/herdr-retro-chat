@@ -1,0 +1,326 @@
+#!/usr/bin/env python3
+"""Build Retro Chat's per-skin files from src/ and mods/retro-chat/skins/.
+
+Every skin is its own Herdr layout, because a layout option takes at most
+six choices and can't change a layout's structure or theme. This script
+turns the shared template plus each skin's skin.json into:
+
+  layouts/retro-chat-<id>.json     the skin's layout
+  layouts/retro-chat-<id>.svg      its Settings > Look preview
+  themes/retro-chat-<id>.json      its terminal theme
+  mods/retro-chat/skins/index.js   the skin registry (tokens and metadata)
+  mods/retro-chat/skins/roles.js   the skins' own roles (skins/<id>/roles.js)
+
+Usage:
+  python3 scripts/build.py           write the files
+  python3 scripts/build.py --check   fail if any of them is out of date
+
+Generated files are committed. After merging branches that add skins,
+run it again instead of resolving conflicts in its output by hand.
+"""
+
+import copy
+import json
+import os
+import re
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MOD = "retro-chat"
+SKINS_DIR = os.path.join(REPO, "mods", MOD, "skins")
+TEMPLATE = os.path.join(REPO, "src", "layout.json")
+
+ID_RE = re.compile(r"^[a-z][a-z0-9]{1,15}$")
+REQUIRED = ("name", "year", "order", "description")
+
+
+class BuildError(Exception):
+    pass
+
+
+def load_json(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, json.JSONDecodeError) as err:
+        raise BuildError(f"{os.path.relpath(path, REPO)}: {err}") from err
+
+
+def dump(data):
+    return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+
+
+def merge(base, patch, where):
+    """Deep-merges patch into base: objects merge, everything else replaces."""
+    for key, value in patch.items():
+        if isinstance(value, dict) and isinstance(base.get(key), dict):
+            merge(base[key], value, f"{where}.{key}")
+        else:
+            base[key] = copy.deepcopy(value)
+
+
+def nodes_by_id(node, found):
+    node_id = node.get("id")
+
+    if node_id is not None:
+        if node_id in found:
+            raise BuildError(f"duplicate node id {node_id!r}")
+
+        found[node_id] = node
+
+    for child in node.get("children", []):
+        nodes_by_id(child, found)
+
+    return found
+
+
+def skin_ids():
+    ids = sorted(
+        name
+        for name in os.listdir(SKINS_DIR)
+        if os.path.isfile(os.path.join(SKINS_DIR, name, "skin.json"))
+    )
+
+    for sid in ids:
+        if not ID_RE.match(sid):
+            raise BuildError(f"skin id {sid!r} must match {ID_RE.pattern}")
+
+    if not ids:
+        raise BuildError("no skins found")
+
+    return ids
+
+
+def read_skin(sid):
+    folder = os.path.join(SKINS_DIR, sid)
+    meta = load_json(os.path.join(folder, "skin.json"))
+
+    for key in REQUIRED:
+        if key not in meta:
+            raise BuildError(f"skins/{sid}/skin.json: missing {key!r}")
+
+    if not isinstance(meta["order"], int) or isinstance(meta["order"], bool):
+        raise BuildError(f"skins/{sid}/skin.json: order must be an integer")
+
+    for name in ("skin.js", "theme.json", "preview.svg", "art.py"):
+        if not os.path.isfile(os.path.join(folder, name)):
+            raise BuildError(f"skins/{sid}: missing {name}")
+
+    return meta
+
+
+def layout_for(sid, meta, template):
+    spec = meta.get("layout", {})
+    folder = os.path.join(SKINS_DIR, sid)
+
+    # A skin may bring its own tree (skins/<id>/layout.json) when the
+    # template's structure doesn't fit it; patches then apply to that tree.
+    if "tree" in spec:
+        file = spec["tree"]
+
+        if not isinstance(file, str) or os.path.basename(file) != file or not file.endswith(".json"):
+            raise BuildError(f"skins/{sid}/skin.json: tree must name a .json file in the skin's folder")
+
+        tree = load_json(os.path.join(folder, file))
+
+        if not isinstance(tree, dict) or not isinstance(tree.get("children"), list):
+            raise BuildError(f"skins/{sid}/{file}: needs a children list")
+
+        root = copy.deepcopy(template)
+        root["children"] = tree["children"]
+    else:
+        root = copy.deepcopy(template)
+
+    found = nodes_by_id(root, {})
+
+    for node_id, patch in spec.get("nodes", {}).items():
+        if node_id not in found:
+            raise BuildError(f"skins/{sid}/skin.json: unknown node id {node_id!r}")
+
+        merge(found[node_id], patch, node_id)
+
+    name = f"{MOD}-{sid}"
+
+    if "id" not in root or "type" not in root:
+        raise BuildError("src/layout.json: the root needs an id and a type")
+
+    head = {
+        "id": root.pop("id"),
+        "type": root.pop("type"),
+        "title": f"Retro Chat: {meta['name']} ({meta['year']})",
+        "preview": f"layouts/{name}.svg",
+        "theme": name,
+    }
+
+    return name, {**head, **root}
+
+
+def registry(skins):
+    lines = [
+        "// Generated by scripts/build.py from skins/*/skin.json: don't edit.",
+        "// Run `python3 scripts/build.py` after adding or changing a skin.",
+        "",
+    ]
+
+    # Aliased: an id such as "new" or "in" isn't a valid binding name.
+    for sid, _ in skins:
+        lines.append(f'import skin_{sid} from "./{sid}/skin.js";')
+
+    lines += ["", "const META = {"]
+
+    for sid, meta in skins:
+        info = {
+            "id": sid,
+            "name": meta["name"],
+            "year": meta["year"],
+            "description": meta["description"],
+            "layout": f"{MOD}-{sid}",
+        }
+        lines.append(f"  {sid}: {json.dumps(info, ensure_ascii=False)},")
+
+    lines += [
+        "};",
+        "",
+        "/** Every skin, in menu order: its tokens with its id, name, year and layout. */",
+        "export const SKINS = {",
+    ]
+
+    for sid, _ in skins:
+        lines.append(f"  {sid}: {{ ...skin_{sid}, ...META.{sid} }},")
+
+    lines += ["};", ""]
+
+    return "\n".join(lines)
+
+
+def role_registry(skins):
+    """Skins that replace roles export them from skins/<id>/roles.js.
+
+    Kept apart from index.js: core/skin.js imports index.js, and roles import
+    core modules, so tokens must not pull roles in (an import cycle).
+    """
+    own = [sid for sid, _ in skins if os.path.isfile(os.path.join(SKINS_DIR, sid, "roles.js"))]
+    lines = ["// Generated by scripts/build.py from skins/*/roles.js: don't edit.", ""]
+
+    for sid in own:
+        lines.append(f'import * as roles_{sid} from "./{sid}/roles.js";')
+
+    if own:
+        lines.append("")
+
+    lines += [
+        "/** Per skin, the roles it replaces: { contacts: class extends Contacts { ... } }. */",
+        "export const SKIN_ROLES = {",
+    ]
+
+    for sid in own:
+        lines.append(f"  {sid}: roles_{sid}.default ?? {{}},")
+
+    lines += ["};", ""]
+
+    return "\n".join(lines)
+
+
+def outputs():
+    template = load_json(TEMPLATE)
+    skins = [(sid, read_skin(sid)) for sid in skin_ids()]
+    skins.sort(key=lambda item: (item[1]["order"], item[0]))
+
+    files = {}
+
+    for sid, meta in skins:
+        name, layout = layout_for(sid, meta, template)
+        folder = os.path.join(SKINS_DIR, sid)
+
+        files[f"layouts/{name}.json"] = dump(layout)
+        files[f"themes/{name}.json"] = dump(load_json(os.path.join(folder, "theme.json")))
+
+        with open(os.path.join(folder, "preview.svg"), encoding="utf-8") as f:
+            files[f"layouts/{name}.svg"] = f.read()
+
+    files[f"mods/{MOD}/skins/index.js"] = registry(skins)
+    files[f"mods/{MOD}/skins/roles.js"] = role_registry(skins)
+
+    return files
+
+
+def stale_generated(files):
+    """Generated layouts and themes whose skin is gone: exactly
+    retro-chat-<valid id>.json/.svg, so copies (retro-chat-aim-copy.json)
+    and other hand-made files are never touched."""
+    stale = []
+    pattern = re.compile(rf"^{MOD}-([a-z][a-z0-9]{{1,15}})\.(json|svg)$")
+
+    for folder, exts in (("layouts", ("json", "svg")), ("themes", ("json",))):
+        path = os.path.join(REPO, folder)
+
+        if not os.path.isdir(path):
+            continue
+
+        for name in sorted(os.listdir(path)):
+            rel = f"{folder}/{name}"
+            match = pattern.match(name)
+
+            if match and match.group(2) in exts and rel not in files:
+                stale.append(rel)
+
+    return stale
+
+
+def main():
+    check = "--check" in sys.argv[1:]
+
+    try:
+        files = outputs()
+    except BuildError as err:
+        print(f"build: {err}", file=sys.stderr)
+        return 1
+
+    changed = []
+
+    for rel, text in files.items():
+        path = os.path.join(REPO, rel)
+        current = None
+
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                current = f.read()
+
+        if current == text:
+            continue
+
+        changed.append(rel)
+
+        if not check:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+
+    stale = stale_generated(files)
+
+    if not check:
+        for rel in stale:
+            os.remove(os.path.join(REPO, rel))
+
+    if check and (changed or stale):
+        for rel in changed:
+            print(f"out of date: {rel}", file=sys.stderr)
+
+        for rel in stale:
+            print(f"no skin for: {rel}", file=sys.stderr)
+
+        print("run: python3 scripts/build.py", file=sys.stderr)
+        return 1
+
+    for rel in changed:
+        print(f"wrote {rel}")
+
+    for rel in stale:
+        print(f"removed {rel}")
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

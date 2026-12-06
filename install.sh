@@ -1,6 +1,7 @@
 #!/bin/sh
 # Installs Retro Chat into the Herdr app's home (~/.config/herdr-app, or
-# $HERDR_APP_HOME): the layout, its preview, its theme and the mod.
+# $HERDR_APP_HOME): one layout per skin with its preview and theme (built
+# by scripts/build.py), and the mod.
 #
 # Usage:
 #   sh install.sh            copy the files
@@ -33,9 +34,46 @@ if [ ! -d "$HOME_DIR" ]; then
   exit 1
 fi
 
-ITEMS="layouts/retro-chat.json layouts/retro-chat.svg themes/retro-chat.json mods/retro-chat"
+# The repo's generated per-skin files, then the mod.
+ITEMS=""
 
-# True when the target is ours: a link into this checkout, or a copy we marked.
+for path in "$REPO"/layouts/retro-chat-*.json "$REPO"/layouts/retro-chat-*.svg "$REPO"/themes/retro-chat-*.json; do
+  [ -e "$path" ] && ITEMS="$ITEMS ${path#"$REPO"/}"
+done
+
+ITEMS="$ITEMS mods/retro-chat"
+
+# What earlier installs may have left: the single-layout version's files,
+# and skins this checkout no longer has.
+LEFTOVERS="layouts/retro-chat.json layouts/retro-chat.svg themes/retro-chat.json"
+
+for path in "$HOME_DIR"/layouts/retro-chat-*.json "$HOME_DIR"/layouts/retro-chat-*.svg "$HOME_DIR"/themes/retro-chat-*.json; do
+  if [ -e "$path" ] || [ -L "$path" ]; then
+    rel=${path#"$HOME_DIR"/}
+
+    # Names we generate are plain; anything else (spaces, copies with odd
+    # characters) was never ours to begin with.
+    case "$rel" in
+      *[!A-Za-z0-9._/-]*) continue ;;
+    esac
+
+    case " $ITEMS " in
+      *" $rel "*) ;;
+      *) LEFTOVERS="$LEFTOVERS $rel" ;;
+    esac
+  fi
+done
+
+# A copy install lists the files it copied in its marker, one per line.
+MANIFEST="$HOME_DIR/mods/retro-chat/$MARK"
+
+listed() {
+  [ -f "$MANIFEST" ] && grep -qxF -- "$1" "$MANIFEST"
+}
+
+# True when the target is ours: a link into this checkout, the copied mod
+# folder (it holds the marker), or a file the marker lists. The single-layout
+# version's files count when its marker is there: that version wrote none.
 ours() {
   target="$HOME_DIR/$1"
 
@@ -51,9 +89,15 @@ ours() {
     return 0
   fi
 
-  if [ -f "$target" ] && [ -f "$HOME_DIR/mods/retro-chat/$MARK" ]; then
+  if [ -f "$target" ] && listed "$1"; then
     return 0
   fi
+
+  case "$1" in
+    layouts/retro-chat.json | layouts/retro-chat.svg | themes/retro-chat.json)
+      [ -f "$target" ] && [ -f "$MANIFEST" ] && return 0
+      ;;
+  esac
 
   return 1
 }
@@ -66,6 +110,15 @@ for item in $ITEMS; do
       echo "Refusing to touch $target: it wasn't installed by this script." >&2
       exit 1
     fi
+  fi
+done
+
+# Leftovers go only when they're ours; anything else stays untouched.
+for item in $LEFTOVERS; do
+  target="$HOME_DIR/$item"
+
+  if { [ -e "$target" ] || [ -L "$target" ]; } && ours "$item"; then
+    rm -f -- "$target"
   fi
 done
 
@@ -100,8 +153,10 @@ for item in $ITEMS; do
 done
 
 if [ "$MODE" = copy ]; then
-  : > "$HOME_DIR/mods/retro-chat/$MARK"
+  for item in $ITEMS; do
+    [ "$item" = mods/retro-chat ] || printf '%s\n' "$item"
+  done > "$MANIFEST"
 fi
 
 echo "Installed Retro Chat into $HOME_DIR ($MODE)."
-echo "Pick it in Settings > Look, or run: herdr-app do layout.switch --name retro-chat"
+echo "Pick a Retro Chat layout in Settings > Look, or run: herdr-app do layout.switch --name retro-chat-msn7"

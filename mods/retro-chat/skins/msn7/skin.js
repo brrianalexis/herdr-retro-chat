@@ -1,10 +1,8 @@
 // Messenger 7 (2005): Windows XP Luna blues, buddy status icons, a glossy
 // title bar and white lists framed in pale blue.
 
+// Tokens only: this file must not import anything (core/skin.js loads it).
 export default {
-  id: "msn7",
-  name: "Messenger 7",
-  year: 2005,
   font: "Tahoma",
   titleFont: "Trebuchet MS",
   size: 11.5,

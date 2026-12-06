@@ -65,8 +65,10 @@ function toolsMenu() {
   const o = layoutOptions() ?? {};
   const items = [{ label: t("skins"), disabled: true, header: true }];
 
+  const shown = skin().id;
+
   for (const S of Object.values(SKINS)) {
-    items.push({ label: `   ${S.name} (${S.year})`, checked: o.skin === S.id, act: { option: ["skin", S.id] } });
+    items.push({ label: `   ${S.name} (${S.year})`, checked: shown === S.id, act: { skin: S.id } });
   }
 
   items.push(
