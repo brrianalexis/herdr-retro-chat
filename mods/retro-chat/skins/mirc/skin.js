@@ -22,6 +22,7 @@ export default {
 
   features: { statusIcons: false, idle: false },
   prefix: { blocked: "@", busy: "+" },
+  sounds: ["message", "nudge", "online", "offline"],
 
   // The gray 3D look: face, the lit edge, the shaded edge and the outline.
   bevel: { face: "#c0c0c0", light: "#ffffff", shade: "#808080", dark: "#000000" },
