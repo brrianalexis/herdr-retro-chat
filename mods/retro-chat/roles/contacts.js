@@ -25,6 +25,9 @@ import { gradient, root, statusIcon, openMenu, sfx } from "../core/kit.js";
 
 const FRAME_STATE = { online: "online", busy: "busy", away: "away", blocked: "blocked", done: "online", offline: "offline" };
 
+// More contacts than this signing in or out at once get one summary pop-up.
+const ALERT_LIMIT = 3;
+
 const STATE_LABEL = { online: "online", busy: "busy", away: "away", blocked: "blocked", done: "done", offline: "offline" };
 
 function userName() {
@@ -105,54 +108,52 @@ export default class Contacts {
   }
 
   isFolded(g) {
-    if (g.id in this.folds) return this.folds[g.id] === true;
+    if (Object.hasOwn(this.folds, g.id)) return this.folds[g.id] === true;
 
     return Boolean(g.offline);
   }
 
-  /** Pop-ups and sounds for agents that appeared or went away since last time. */
+  /**
+   * Pop-ups and sounds for agents that appeared or went away since last time.
+   * A few get one pop-up each; a crowd (a whole space opening) gets one.
+   */
   announce(list, S) {
     const now = new Map(list.filter((c) => c.kind === "agent").map((c) => [c.address, c]));
+    const before = this.seen;
 
-    if (this.seen === null || checking()) {
-      this.seen = now;
+    // Recorded first, so a failing pop-up can't make the next render repeat it.
+    this.seen = now;
+
+    if (before === null || checking()) return;
+
+    const joined = [...now.values()].filter((c) => !before.has(c.address));
+    const left = [...before.values()].filter((c) => !now.has(c.address));
+
+    if (layoutOptions()?.contact_alerts === false) return;
+
+    this.say(joined, S, "online");
+    this.say(left, S, "offline");
+
+    if (joined.length) sfx("online");
+    else if (left.length) sfx("offline");
+  }
+
+  say(who, S, state) {
+    const signedIn = state === "online";
+    const icon = art(S, `status-${state}.svg`);
+    const timeout = signedIn ? 6000 : 4000;
+
+    if (who.length > ALERT_LIMIT) {
+      notify({ title: t(signedIn ? "signedInMany" : "signedOutMany", { n: who.length }), body: "", icon, level: "info", timeout });
 
       return;
     }
 
-    const alerts = layoutOptions()?.contact_alerts !== false;
-    let joined = 0;
-    let left = 0;
+    for (const c of who) {
+      const action = signedIn ? { name: "agent.focus", args: { terminal: c.address } } : undefined;
 
-    for (const [address, c] of now) {
-      if (this.seen.has(address)) continue;
-
-      joined++;
-
-      if (alerts) {
-        notify({
-          title: c.name,
-          body: t("signedIn"),
-          icon: art(S, "status-online.svg"),
-          level: "info",
-          timeout: 6000,
-          action: { name: "agent.focus", args: { terminal: address } },
-        });
-      }
+      notify({ title: c.name, body: t(signedIn ? "signedIn" : "signedOut"), icon, level: "info", timeout, action });
     }
-
-    for (const [address, c] of this.seen) {
-      if (now.has(address)) continue;
-
-      left++;
-
-      if (alerts) notify({ title: c.name, body: t("signedOut"), icon: art(S, "status-offline.svg"), level: "info", timeout: 4000 });
-    }
-
-    if (alerts && joined) sfx("online");
-    else if (alerts && left) sfx("offline");
-
-    this.seen = now;
   }
 
   header(S, list) {
@@ -309,7 +310,8 @@ export default class Contacts {
 
   list(S, list) {
     const by = layoutOptions()?.group_by === "status" ? "status" : "space";
-    const q = this.query;
+    // Only a skin with a search box filters: its query must not linger in one without.
+    const q = S.search ? this.query : "";
     const shown = q
       ? list.filter((c) => [c.name, c.message, c.spaceName].some((s) => String(s ?? "").toLowerCase().includes(q)))
       : list;

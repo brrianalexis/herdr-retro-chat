@@ -29,6 +29,8 @@ const STRINGS = {
 
     signedIn: "has just signed in.",
     signedOut: "has signed out.",
+    signedInMany: "{n} contacts have just signed in.",
+    signedOutMany: "{n} contacts have signed out.",
     says: "says:",
     clickToOpen: "Click here to open the conversation.",
 
@@ -100,6 +102,8 @@ const STRINGS = {
 
     signedIn: "acaba de iniciar sesión.",
     signedOut: "cerró sesión.",
+    signedInMany: "{n} contactos acaban de iniciar sesión.",
+    signedOutMany: "{n} contactos cerraron sesión.",
     says: "dice:",
     clickToOpen: "Hacé clic acá para abrir la conversación.",
 
@@ -151,7 +155,7 @@ const STRINGS = {
 export function lang() {
   const l = layoutOptions()?.language;
 
-  return l in STRINGS ? l : "en";
+  return typeof l === "string" && Object.hasOwn(STRINGS, l) ? l : "en";
 }
 
 export function t(key, vars) {
@@ -160,7 +164,7 @@ export function t(key, vars) {
 
   if (!vars) return text;
 
-  return text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+  return text.replace(/\{(\w+)\}/g, (m, k) => (Object.hasOwn(vars, k) ? String(vars[k]) : m));
 }
 
 /** A label without its `&` access-key marker. */
