@@ -190,6 +190,10 @@ function allowed(key) {
   return null;
 }
 
+/**
+ * Changes settings.json and shows the layout again: Herdr doesn't reread
+ * the file when a mod writes it, and showing a layout loads its options.
+ */
 async function editSettings(change) {
   const path = `${appHome()}/settings.json`;
   const raw = await readTextFile(path);
@@ -200,6 +204,10 @@ async function editSettings(change) {
   change(data);
 
   await writeTextFile(path, `${JSON.stringify(data, null, 2)}\n`, raw);
+
+  const name = shared("layout");
+
+  if (typeof name === "string") run("layout.switch", { name });
 }
 
 /**
