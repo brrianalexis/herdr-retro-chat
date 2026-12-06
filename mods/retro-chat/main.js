@@ -46,7 +46,8 @@ function roleOf(p) {
 export default class RetroChat extends View {
   init(p, cx) {
     const pr = props() ?? p ?? {};
-    const R = ROLES[roleOf(pr)];
+    const name = roleOf(pr);
+    const R = name && Object.hasOwn(ROLES, name) ? ROLES[name] : null;
 
     this.role = R ? new R() : null;
     this.role?.init?.(pr, cx);

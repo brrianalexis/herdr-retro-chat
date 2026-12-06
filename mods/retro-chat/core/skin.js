@@ -8,17 +8,26 @@ import wlm85 from "../skins/wlm85/skin.js";
 export const SKINS = { msn7, wlm85 };
 export const SKIN_IDS = Object.keys(SKINS);
 
-export const ASSETS = "mods/retro-chat";
+export const MOD = "retro-chat";
+export const ASSETS = `mods/${MOD}`;
+
+const FONT_RETRY_MS = 30_000;
 
 let fontCache = null;
+let fontCheckedAt = 0;
 
+// Bundled fonts can load after the first look, so a miss is asked again later.
 function installed(family) {
-  if (!fontCache) {
+  const stale = !fontCache || (!fontCache.has(family) && Date.now() - fontCheckedAt > FONT_RETRY_MS);
+
+  if (stale) {
     try {
       fontCache = new Set(fonts());
     } catch {
       fontCache = new Set();
     }
+
+    fontCheckedAt = Date.now();
   }
 
   return fontCache.has(family);
@@ -27,7 +36,7 @@ function installed(family) {
 export function skin() {
   const id = layoutOptions()?.skin;
 
-  return SKINS[id] ?? SKINS.msn7;
+  return typeof id === "string" && Object.hasOwn(SKINS, id) ? SKINS[id] : SKINS.msn7;
 }
 
 /** The skin's UI font, or its fallback when the machine lacks it. */
