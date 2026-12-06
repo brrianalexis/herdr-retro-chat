@@ -19,6 +19,7 @@ import {
 } from "herdr";
 import { MOD, art, common, uiFont } from "./skin.js";
 import { plain, t } from "./i18n.js";
+import { safeText } from "./model.js";
 
 // ---- drawing
 
@@ -221,7 +222,7 @@ export async function setOption(key, value) {
       data.layouts = { ...all, [name]: { ...mine, [key]: value } };
     });
   } catch (err) {
-    notify({ title: t("settingsError"), body: String(err?.message ?? err), level: "error" });
+    notify({ title: t("settingsError"), body: t("settingsErrorBody", { reason: safeText(err?.message ?? err).replace(/[.\s]+$/, "") }), level: "error" });
   }
 }
 
@@ -281,6 +282,6 @@ export async function toggleAlertSounds() {
       data.layouts = { ...all, [name]: mine };
     });
   } catch (err) {
-    notify({ title: t("settingsError"), body: String(err?.message ?? err), level: "error" });
+    notify({ title: t("settingsError"), body: t("settingsErrorBody", { reason: safeText(err?.message ?? err).replace(/[.\s]+$/, "") }), level: "error" });
   }
 }

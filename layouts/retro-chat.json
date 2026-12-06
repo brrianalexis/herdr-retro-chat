@@ -47,7 +47,7 @@
     "group_by": {
       "kind": "choice",
       "label": "Group contacts by",
-      "description": "How the contact list sorts your agents.",
+      "description": "How the contact list groups your agents.",
       "default": "space",
       "choices": [
         { "value": "space", "label": "Space" },
