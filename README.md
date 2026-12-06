@@ -46,6 +46,8 @@ sh install.sh --remove  # takes them out again
 
 Then pick Retro Chat in Settings > Look. `HERDR_APP_HOME` selects another Herdr home. The script never replaces files it didn't install.
 
+With `--link`, Herdr's hot reload doesn't see edits made through the link. After pulling or editing, run `sh install.sh --link` again: recreating the links reloads the mod.
+
 ## What it touches
 
 - It reads Herdr's own state (spaces, tabs, panes, agents) and runs Herdr commands when you click.
