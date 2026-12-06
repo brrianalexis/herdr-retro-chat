@@ -4,11 +4,13 @@
 import skin_msn7 from "./msn7/skin.js";
 import skin_wlm85 from "./wlm85/skin.js";
 import skin_yahoo from "./yahoo/skin.js";
+import skin_wlm2009 from "./wlm2009/skin.js";
 
 const META = {
   msn7: {"id": "msn7", "name": "Messenger 7", "year": 2005, "description": "The blue XP-era messenger: glossy title bar, buddy icons, a contact list with group boxes.", "layout": "retro-chat-msn7"},
   wlm85: {"id": "wlm85", "name": "Live Messenger 8.5", "year": 2007, "description": "The Vista-era redesign: pale blues, glass highlights, a search box over the list.", "layout": "retro-chat-wlm85"},
   yahoo: {"id": "yahoo", "name": "Yahoo! Messenger", "year": 2004, "description": "The purple and yellow messenger of 2002 to 2006: smiley statuses, a tab strip over the list, round buttons and a Buzz!", "layout": "retro-chat-yahoo"},
+  wlm2009: {"id": "wlm2009", "name": "Live Messenger 2009", "year": 2009, "description": "The Windows 7-era messenger: a scene behind your picture, round glass frames that glow with your status, light and airy.", "layout": "retro-chat-wlm2009"},
 };
 
 /** Every skin, in menu order: its tokens with its id, name, year and layout. */
@@ -16,4 +18,5 @@ export const SKINS = {
   msn7: { ...skin_msn7, ...META.msn7 },
   wlm85: { ...skin_wlm85, ...META.wlm85 },
   yahoo: { ...skin_yahoo, ...META.yahoo },
+  wlm2009: { ...skin_wlm2009, ...META.wlm2009 },
 };
