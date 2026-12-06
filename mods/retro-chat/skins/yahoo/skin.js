@@ -32,6 +32,21 @@ export default {
   search: null,
   banner: { bg: "#f3eefb", border: "#cdbfe6", text: "#ffffff", sub: "#ffe680" },
 
+  // The tab strip over the list (this skin's own contacts role reads it).
+  listTabs: {
+    from: "#cbb6ee",
+    to: "#b39ae0",
+    border: "#8f74c4",
+    tab: "#dccdf3",
+    tabText: "#3a2466",
+    active: "#ffffff",
+    activeText: "#2c1259",
+    hover: "#efe7fb",
+    mark: "#ffcc00",
+  },
+  // The conversation toolbar's round buttons (this skin's own convo role).
+  button: { from: "#ffffff", to: "#e9defa", border: "#a58fd0", hover: "#fff3b8", hoverBorder: "#e0a800", text: "#3a2466" },
+
   tabs: {
     bg: "#e6dcf6",
     border: "#a58fd0",
@@ -78,6 +93,8 @@ export default {
       signedOutMany: "{n} friends have signed off.",
       nudge: "Buzz!",
       personalPlaceholder: "<Type a status message>",
+      listBySpace: "Spaces",
+      listByStatus: "Status",
       aboutDisclaimer: "Original art and sounds. Not affiliated with or endorsed by Yahoo.",
     },
     es: {
@@ -93,6 +110,8 @@ export default {
       signedOutMany: "{n} amigos se desconectaron.",
       nudge: "¡Zumbido!",
       personalPlaceholder: "<Escribí un mensaje de estado>",
+      listBySpace: "Espacios",
+      listByStatus: "Estado",
       aboutDisclaimer: "Arte y sonidos originales. Sin relación ni aval de Yahoo.",
     },
   },
