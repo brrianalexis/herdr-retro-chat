@@ -192,6 +192,14 @@ Herdr's hot reload doesn't see edits made through the links, so always
 `reload` after a change; a window that still shows old text is running
 old code.
 
+Test from a checkout whose path has no hidden folder in it (a
+`.worktrees/` folder, say): Herdr loads no pictures from there, so every
+icon comes up blank while the code is fine.
+
+Herdr also remembers a picture it failed to load until the window
+restarts: if pictures went blank while the links were being replaced,
+close the test window and `start` it again.
+
 ## Done when
 
 - `sh scripts/dev.sh check` passes and `herdr-app status` shows no errors

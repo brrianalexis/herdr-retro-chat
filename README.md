@@ -12,7 +12,10 @@ Every skin is its own layout, `retro-chat-<skin>`, so each can bring its own str
 |---|---|---|
 | `msn7` | `retro-chat-msn7` | Messenger 7 (2005): Windows XP blues, buddy status icons |
 | `wlm85` | `retro-chat-wlm85` | Live Messenger 8.5 (2007): Vista sky blues, glossy status pills, a search box |
+| `aim` | `retro-chat-aim` | AIM's Buddy List (2001): gray Windows 98 chrome, idle times, a door when someone signs on |
 | `icq` | `retro-chat-icq` | ICQ's contact list (2000 to 2003): green and white chrome, a flower per status, Online and Offline apart |
+| `yahoo` | `retro-chat-yahoo` | Yahoo! Messenger (2002 to 2006): purple and yellow, smiley statuses, a tab strip over the list, a Buzz! |
+| `mirc` | `retro-chat-mirc` | mIRC (1999): text first, a nick list on the right, nick prefixes instead of icons |
 | `ichat` | `retro-chat-ichat` | iChat (2003 to 2007): Mac OS X gray metal, round status gems, a status line and a picture on every buddy, capsule buttons |
 | `wlm2009` | `retro-chat-wlm2009` | Live Messenger 2009: a scene behind your picture, round glass frames that glow with your status, aqua glass |
 
@@ -73,8 +76,10 @@ scripts/build.py                 builds the generated files from src/ and skins/
 scripts/dev.sh                   isolated test windows and checks
 ```
 
-`python3 scripts/build.py` rebuilds the layouts, themes and skin registry (`--check` verifies them). `mods/retro-chat/art/generate.py` redraws every SVG and `mods/retro-chat/art/sounds.sh` resynthesizes the shared sounds (needs ffmpeg).
+`python3 scripts/build.py` rebuilds the layouts, themes and skin registry (`--check` verifies them). `mods/retro-chat/art/generate.py` redraws every SVG `mods/retro-chat/art/sounds.sh` resynthesizes the shared sounds, and each skin's `sounds.sh` its own (both need ffmpeg).
 
 ## Credits
 
-All art and sounds are original, drawn and synthesized for this project. The wlm85 and wlm2009 skins use [Selawik](https://github.com/microsoft/Selawik) (SIL Open Font License 1.1). Messenger, MSN and Windows Live are trademarks of Microsoft; this project is a homage and isn't affiliated with or endorsed by Microsoft. ICQ is a trademark of its owner, with the same caveat. iChat and Mac OS X are trademarks of Apple; the same goes for Apple. The `ichat` skin uses Lucida Grande where the system has it.
+All art and sounds are original, drawn and synthesized for this project: no logo, sound clip or font comes from the messengers the skins pay homage to. The wlm85 and wlm2009 skins use [Selawik](https://github.com/microsoft/Selawik) (SIL Open Font License 1.1). The others use fonts the system already has (Tahoma, Arial, Lucida Grande), and aim and mirc the pixel font Herdr ships with its Windows 98 layout, falling back to Tahoma without it.
+
+Messenger, MSN and Windows Live are trademarks of Microsoft; AIM of AOL; ICQ of its owner; Yahoo! Messenger of Yahoo; mIRC of mIRC Co. Ltd.; iChat and Mac OS X of Apple. This project is a homage and isn't affiliated with or endorsed by any of them.
