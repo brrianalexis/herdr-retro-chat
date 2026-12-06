@@ -92,15 +92,18 @@ function helpMenu() {
 }
 
 export default class MenuBar {
-  init() {
+  init(_p, cx) {
     this.known = null;
+
+    // Looked up ahead, so Contacts opens at once; each opening refreshes it.
+    cx.spawn(() => this.loadKnown());
   }
 
   async loadKnown() {
     try {
       const list = await knownAgents();
 
-      this.known = list.filter((a) => a.installed && Array.isArray(a.run) && a.run.length);
+      this.known = (Array.isArray(list) ? list : []).filter((a) => a.installed && Array.isArray(a.run) && a.run.length);
     } catch {
       this.known = [];
     }
@@ -110,10 +113,8 @@ export default class MenuBar {
     const at = below(e, BAR_HEIGHT);
 
     if (name === "contacts") {
-      cx.spawn(async () => {
-        await this.loadKnown();
-        openMenu(contactsMenu(this.known), at);
-      });
+      openMenu(contactsMenu(this.known), at);
+      cx.spawn(() => this.loadKnown());
 
       return;
     }
