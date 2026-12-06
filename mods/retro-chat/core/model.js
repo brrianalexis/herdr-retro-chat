@@ -12,9 +12,17 @@ export const AWAY_AFTER_MS = 15 * 60 * 1000;
 
 const URGENCY = { blocked: 0, done: 1, busy: 2, online: 3, away: 4, offline: 5 };
 
+/**
+ * Text a program controls (titles, names) without control or format
+ * characters, so bidi overrides and zero-width tricks can't reshape the row.
+ */
+export function safeText(s) {
+  return String(s ?? "").replace(/[\p{Cc}\p{Cf}]/gu, "");
+}
+
 /** Drops a leading status glyph from a terminal title, as Herdr's own lists do. */
 export function cleanTitle(s) {
-  return String(s ?? "")
+  return safeText(s)
     .replace(/^[^\p{L}\p{N}\p{Ps}\p{Pi}]+/u, "")
     .replace(/^\[ [!.] \] /, "")
     .trim();
@@ -58,11 +66,16 @@ function personalMessage(title, program, address) {
 }
 
 function displayName(paneName, tab, program, app) {
-  if (paneName) return paneName;
+  if (paneName) return safeText(paneName);
 
-  if (tab?.named) return tab.name;
+  if (tab?.named) return safeText(tab.name);
 
-  return program?.name || app || "Agent";
+  return safeText(program?.name || app || "Agent");
+}
+
+/** The name a pane's contact goes by, the same everywhere it shows. */
+export function paneContactName(paneName, tabId, program, app) {
+  return displayName(paneName, tabIndex().get(tabId)?.tab, program, app);
 }
 
 /** Every contact: agents first, then plain terminals as offline contacts. */

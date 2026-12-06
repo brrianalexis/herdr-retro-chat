@@ -7,6 +7,7 @@ import { h_flex, v_flex } from "gpui-base";
 import { props, closeOverlay, run } from "herdr";
 import { skin, art, uiFont } from "../core/skin.js";
 import { root, gradient } from "../core/kit.js";
+import { safeText } from "../core/model.js";
 
 const ICON_FOR_LEVEL = { error: "status-blocked.svg", warning: "status-away.svg", success: "status-done.svg", info: "status-online.svg" };
 
@@ -23,7 +24,10 @@ export default class Toast {
     const T = S.toast;
     const p = props() ?? {};
     const icon = safeIcon(p.icon) ?? art(S, ICON_FOR_LEVEL[p.level] ?? "status-online.svg");
-    const body = typeof p.body === "string" ? p.body.split("\n", 1)[0] : "";
+    // The pop-up has room for one line of body; the rest shows on hover.
+    const full = typeof p.body === "string" ? p.body : "";
+    const body = safeText(full.split("\n", 1)[0]);
+    const more = full.includes("\n");
     const link = Boolean(p.action?.name);
 
     const band = h_flex()
@@ -65,11 +69,13 @@ export default class Toast {
           .flex_1()
           .min_w(0)
           .gap(2)
-          .child(div().truncate().font_weight(700).text_color(T.text).child(String(p.title ?? "")))
+          .child(div().truncate().font_weight(700).text_color(T.text).child(safeText(p.title)))
           .when(Boolean(body), (x) =>
             x.child(
               div()
+                .id("toast-body")
                 .truncate()
+                .when(more, (y) => y.tooltip(full))
                 .text_color(link ? T.link : T.text)
                 .when(link, (y) => y.underline())
                 .child(body),
