@@ -84,7 +84,7 @@ checks this; a missing one shows up as a broken role). Beyond those:
 | `font`, `fallbackFont`, `titleFont`, `size` | UI font, the font to use while it's missing, title font, base size in px |
 | `strip` | `null`, or the colored strip left of the list (msn7) |
 | `search` | `null`, or the search box over the list (wlm85) |
-| `strings` | `{ en: { key: "text" }, es: { ... } }`: replaces any label in `core/i18n.js`. ICQ says `busy: "Occupied"` |
+| `strings` | `{ en: { key: "text" }, es: { ... } }`: replaces any label in `core/i18n.js`. ICQ says `busy: "Occupied"`. `brand` is the word in the title bar, pop-ups and banner ("Messenger"), and `aboutDisclaimer` names whose trademark the skin evokes |
 | `features.idle` | `true` shows "(idle 15m)" after quiet contacts (AIM). Reword with `strings.idle` |
 | `features.statusIcons` | `false` hides status icons next to names (mIRC) |
 | `prefix` | `{ blocked: "@", busy: "+" }`: written before names by state (mIRC) |

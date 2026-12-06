@@ -71,6 +71,8 @@ const STRINGS = {
     unpin: "Unpin",
     rename: "Rename contact...",
 
+    brand: "Messenger",
+
     aboutTitle: "About Retro Chat",
     aboutBody: "The instant messengers of the 2000s, rebuilt for Herdr. Your agents are your contacts.",
     aboutDisclaimer: "Original art and sounds. Not affiliated with or endorsed by Microsoft.",
@@ -143,6 +145,8 @@ const STRINGS = {
     pin: "Fijar arriba",
     unpin: "Desfijar",
     rename: "Renombrar contacto...",
+
+    brand: "Messenger",
 
     aboutTitle: "Acerca de Retro Chat",
     aboutBody: "Los mensajeros instantáneos de los 2000, rehechos para Herdr. Tus agentes son tus contactos.",

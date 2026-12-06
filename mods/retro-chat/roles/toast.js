@@ -6,6 +6,7 @@ import { div, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { props, closeOverlay, run } from "herdr";
 import { skin, art, uiFont } from "../core/skin.js";
+import { t } from "../core/i18n.js";
 import { root, gradient } from "../core/kit.js";
 import { safeText } from "../core/model.js";
 
@@ -40,7 +41,7 @@ export default class Toast {
       .items_center()
       .bg(T.band)
       .child(image(art(S, "logo.svg")).w(14).h(14))
-      .child(div().flex_1().font_family(S.titleFont ?? uiFont(S)).font_weight(700).text_color(T.title).child("Messenger"))
+      .child(div().flex_1().font_family(S.titleFont ?? uiFont(S)).font_weight(700).text_color(T.title).child(t("brand")))
       .child(div().id("toast-x").flex_none().px(3).text_color(T.title).cursor_pointer().on_click((_e, cx) => {
         cx.stop_propagation();
         closeOverlay(p.overlay);
