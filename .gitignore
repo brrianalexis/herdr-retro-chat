@@ -8,3 +8,4 @@ references/
 jsconfig.json
 *.d.ts
 node_modules/
+__pycache__/
