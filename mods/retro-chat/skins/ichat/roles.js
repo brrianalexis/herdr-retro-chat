@@ -18,8 +18,6 @@ import { gradient, root, statusIcon, openMenu, nudge, own } from "../../core/kit
 
 const FRAME_STATE = { online: "online", busy: "busy", away: "away", blocked: "blocked", done: "online", offline: "offline" };
 
-const CLEAR = "#00000000";
-
 /** Only Herdr's program icons and our own art are drawn as pictures. */
 function safeIcon(icon) {
   return typeof icon === "string" && /^(mods|icons)\/[\w./-]+\.(svg|png)$/.test(icon) && !icon.includes("..") ? icon : null;

@@ -78,7 +78,6 @@ export default {
 
   sounds: ["message", "online", "offline"],
 
-
   strings: {
     en: {
       online: "Available",
