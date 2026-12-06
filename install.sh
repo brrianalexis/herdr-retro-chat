@@ -75,6 +75,14 @@ if [ "$MODE" = remove ]; then
   done
 
   echo "Removed Retro Chat from $HOME_DIR."
+
+  # Tools > "Use retro sounds for Herdr alerts" points Herdr's own sounds at
+  # this mod's files; they are gone now, so say where to put them back.
+  if grep -q 'mods/retro-chat/' "$HOME_DIR/settings.json" 2>/dev/null; then
+    echo "Note: settings.json still points Herdr's alert sounds at Retro Chat." >&2
+    echo "Turn them off in Tools before removing, or reset them in Settings > Sounds." >&2
+  fi
+
   exit 0
 fi
 

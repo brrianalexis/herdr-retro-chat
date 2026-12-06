@@ -1,7 +1,7 @@
 // Drawing and acting helpers every role shares: gradients, status icons,
 // popup menus, dialogs, sounds and the layout options the menus change.
 
-import { div, image, PathBuilder, Background } from "gpui-kit";
+import { image, PathBuilder, Background } from "gpui-kit";
 import {
   run,
   openOverlay,
@@ -17,7 +17,7 @@ import {
   notify,
   checking,
 } from "herdr";
-import { art, common, uiFont } from "./skin.js";
+import { MOD, art, common, uiFont } from "./skin.js";
 import { plain, t } from "./i18n.js";
 
 // ---- drawing
@@ -123,7 +123,7 @@ export function openMenu(items, at = "pointer") {
   const { w, h } = menuSize(items);
 
   return openOverlay({
-    mod: "retro-chat",
+    mod: MOD,
     kind: "popup",
     frame: "none",
     width: w,
@@ -136,11 +136,11 @@ export function openMenu(items, at = "pointer") {
 /** Opens one of the mod's dialogs as a window you can drag. */
 export function openDialog(kind, width = 360) {
   return openOverlay({
-    mod: "retro-chat",
+    mod: MOD,
     kind: "window",
     frame: "none",
     width,
-    key: `retro-chat-${kind}`,
+    key: `${MOD}-${kind}`,
     props: { role: "dialog", kind },
   });
 }
@@ -168,7 +168,7 @@ export function perform(act) {
 
 /** Shakes the given pane's conversation header (or the focused one) and buzzes. */
 export function nudge(pane) {
-  setShared("retro-chat.nudge", { pane: pane ?? null, at: Date.now() });
+  setShared(`${MOD}.nudge`, { pane: pane ?? null, at: Date.now() });
   sfx("nudge");
 }
 
@@ -228,38 +228,57 @@ export async function setOption(key, value) {
 // ---- Herdr's own alert sounds
 
 const ALERT_SOUNDS = { done: common("sounds/message.mp3"), blocked: common("sounds/nudge.mp3") };
+const ALERT_KEYS = ["done", "blocked"];
+
+// A sound path worth putting back: plain text, no climbing out of folders.
+const soundPath = (v) => typeof v === "string" && v.length < 1024 && !/[\p{Cc}]/u.test(v) && !v.split(/[\\/]/).includes("..");
 
 export function alertSoundsOn() {
   const s = settings()?.sounds;
 
-  return s?.done === ALERT_SOUNDS.done && s?.blocked === ALERT_SOUNDS.blocked;
+  return ALERT_KEYS.every((k) => s?.[k] === ALERT_SOUNDS[k]);
 }
 
 /**
  * Points Herdr's done and blocked sounds at ours, or back to what they were.
- * The previous values are kept in shared state so turning it off restores them.
+ * What they were is kept in the same settings.json write, under this
+ * layout's `prev_sounds`, so it can't be swapped by anything else.
  */
 export async function toggleAlertSounds() {
-  const on = alertSoundsOn();
+  const name = shared("layout");
+
+  if (typeof name !== "string") return;
 
   try {
     await editSettings((data) => {
       const sounds = isObject(data.sounds) ? { ...data.sounds } : {};
+      const all = isObject(data.layouts) ? data.layouts : {};
+      const mine = isObject(all[name]) ? { ...all[name] } : {};
+      const on = ALERT_KEYS.every((k) => sounds[k] === ALERT_SOUNDS[k]);
 
       if (on) {
-        const prev = shared("retro-chat.prevSounds");
+        const prev = isObject(mine.prev_sounds) ? mine.prev_sounds : {};
 
-        for (const k of ["done", "blocked"]) {
-          if (isObject(prev) && typeof prev[k] === "string") sounds[k] = prev[k];
+        for (const k of ALERT_KEYS) {
+          if (soundPath(prev[k])) sounds[k] = prev[k];
           else delete sounds[k];
         }
+
+        delete mine.prev_sounds;
       } else {
-        setShared("retro-chat.prevSounds", { done: sounds.done ?? null, blocked: sounds.blocked ?? null });
-        sounds.done = ALERT_SOUNDS.done;
-        sounds.blocked = ALERT_SOUNDS.blocked;
+        const prev = {};
+
+        for (const k of ALERT_KEYS) {
+          if (soundPath(sounds[k]) && sounds[k] !== ALERT_SOUNDS[k]) prev[k] = sounds[k];
+
+          sounds[k] = ALERT_SOUNDS[k];
+        }
+
+        mine.prev_sounds = prev;
       }
 
       data.sounds = sounds;
+      data.layouts = { ...all, [name]: mine };
     });
   } catch (err) {
     notify({ title: t("settingsError"), body: String(err?.message ?? err), level: "error" });
