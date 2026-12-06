@@ -4,6 +4,7 @@ import * as roles_aim from "./aim/roles.js";
 import * as roles_icq from "./icq/roles.js";
 import * as roles_yahoo from "./yahoo/roles.js";
 import * as roles_mirc from "./mirc/roles.js";
+import * as roles_ichat from "./ichat/roles.js";
 import * as roles_wlm2009 from "./wlm2009/roles.js";
 
 /** Per skin, the roles it replaces: { contacts: class extends Contacts { ... } }. */
@@ -12,5 +13,6 @@ export const SKIN_ROLES = {
   icq: roles_icq.default ?? {},
   yahoo: roles_yahoo.default ?? {},
   mirc: roles_mirc.default ?? {},
+  ichat: roles_ichat.default ?? {},
   wlm2009: roles_wlm2009.default ?? {},
 };

@@ -126,9 +126,10 @@ The roles and their methods you can override:
 
 Helpers live in `core/kit.js` (`gradient`, `statusIcon`, `nick`,
 `idleText`, `openMenu`, `sfx`, ...) and `core/model.js` (the contact
-list). Read the base role before overriding it: keep its ids, clicks and
-keyboard behavior. A redrawn contact row takes its clicks from
-`openContact` and `contactMenu`, which `roles/contacts.js` exports. Style hovers (`.hover()`) don't fire inside popups:
+list). `roles/contacts.js` also exports `openContact`, `contactMenu` and
+`userName`, for a skin that redraws rows or the header from scratch. Read
+the base role before overriding it: keep its ids, clicks and
+keyboard behavior. Style hovers (`.hover()`) don't fire inside popups:
 use `on_hover` with state, as `roles/menu.js` does.
 
 ## Art

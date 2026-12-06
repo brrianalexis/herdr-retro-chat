@@ -7,6 +7,7 @@ import skin_aim from "./aim/skin.js";
 import skin_icq from "./icq/skin.js";
 import skin_yahoo from "./yahoo/skin.js";
 import skin_mirc from "./mirc/skin.js";
+import skin_ichat from "./ichat/skin.js";
 import skin_wlm2009 from "./wlm2009/skin.js";
 
 const META = {
@@ -16,6 +17,7 @@ const META = {
   icq: {"id": "icq", "name": "ICQ Contact List", "year": 2001, "description": "The flower-era contact list: a white list under green and white Windows chrome, a flower per status, Online and Offline apart.", "layout": "retro-chat-icq"},
   yahoo: {"id": "yahoo", "name": "Yahoo! Messenger", "year": 2004, "description": "The purple and yellow messenger of 2002 to 2006: smiley statuses, a tab strip over the list, round buttons and a Buzz!", "layout": "retro-chat-yahoo"},
   mirc: {"id": "mirc", "name": "mIRC", "year": 1999, "description": "The IRC client: text first, a nick list on the right, a switchbar of windows and plain gray chrome.", "layout": "retro-chat-mirc"},
+  ichat: {"id": "ichat", "name": "iChat", "year": 2005, "description": "The Mac OS X buddy list: unified gray metal, round status gems, big buddy pictures and capsule buttons.", "layout": "retro-chat-ichat"},
   wlm2009: {"id": "wlm2009", "name": "Live Messenger 2009", "year": 2009, "description": "The Windows 7-era messenger: a scene behind your picture, round glass frames that glow with your status, light and airy.", "layout": "retro-chat-wlm2009"},
 };
 
@@ -27,5 +29,6 @@ export const SKINS = {
   icq: { ...skin_icq, ...META.icq },
   yahoo: { ...skin_yahoo, ...META.yahoo },
   mirc: { ...skin_mirc, ...META.mirc },
+  ichat: { ...skin_ichat, ...META.ichat },
   wlm2009: { ...skin_wlm2009, ...META.wlm2009 },
 };
