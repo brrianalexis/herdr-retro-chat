@@ -380,6 +380,7 @@ class AimConvo extends Convo {
 
   tools(shown, id) {
     const S = aim(shown);
+
     return h_flex()
       .flex_none()
       .gap(2)
@@ -394,6 +395,7 @@ class AimConvo extends Convo {
 
   background(shown, p) {
     const S = aim(shown);
+
     return titleFill(S, p.focused);
   }
 }
