@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="16" height="16" viewBox="0 0 16 16">
+<defs>
+<radialGradient id="f-pale" cx="0.38" cy="0.3" r="0.8" fx="0.38" fy="0.3"><stop offset="0" stop-color="#fffde4"/><stop offset="0.55" stop-color="#ffe98a"/><stop offset="1" stop-color="#e8c25a"/></radialGradient>
+<radialGradient id="bd-purple" cx="0.38" cy="0.3" r="0.8" fx="0.38" fy="0.3"><stop offset="0" stop-color="#d9c8f5"/><stop offset="0.5" stop-color="#8a5ad6"/><stop offset="1" stop-color="#4a1f8a"/></radialGradient>
+</defs>
+<circle cx="6.9" cy="6.9" r="5.9" fill="url(#f-pale)" stroke="#a8894a" stroke-width="1.0"/><ellipse cx="5.13" cy="3.83" rx="2.48" ry="1.42" fill="#ffffff" opacity="0.6"/><path d="M3.60 5.72Q4.78 6.90 5.96 5.72" fill="none" stroke="#6b5330" stroke-width="0.80" stroke-linecap="round"/><path d="M7.84 5.72Q9.02 6.90 10.20 5.72" fill="none" stroke="#6b5330" stroke-width="0.80" stroke-linecap="round"/><path d="M3.95 8.08Q6.90 9.85 9.85 8.08" fill="none" stroke="#6b5330" stroke-width="1.00" stroke-linecap="round"/><circle cx="12" cy="12" r="4.4" fill="#ffffff"/><circle cx="12" cy="12" r="3.5" fill="url(#bd-purple)" stroke="#35126b" stroke-width="0.8"/><circle cx="12" cy="12" r="2.5" fill="#ffffff"/><path d="M12 10.3V12H13.5" fill="none" stroke="#35126b" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

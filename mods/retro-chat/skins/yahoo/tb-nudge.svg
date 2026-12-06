@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="24" height="24" viewBox="0 0 24 24">
+<defs>
+<radialGradient id="f-yellow" cx="0.38" cy="0.3" r="0.8" fx="0.38" fy="0.3"><stop offset="0" stop-color="#fffbc4"/><stop offset="0.55" stop-color="#ffd426"/><stop offset="1" stop-color="#f2a200"/></radialGradient>
+</defs>
+<circle cx="12" cy="12" r="7.2" fill="url(#f-yellow)" stroke="#a86a00" stroke-width="1.0"/><ellipse cx="9.84" cy="8.26" rx="3.02" ry="1.73" fill="#ffffff" opacity="0.6"/><ellipse cx="9.41" cy="10.56" rx="0.86" ry="1.44" fill="#4a2a00"/><ellipse cx="14.59" cy="10.56" rx="0.86" ry="1.44" fill="#4a2a00"/><ellipse cx="12" cy="15.02" rx="1.58" ry="1.87" fill="#4a2a00"/><path d="M3.2 6L1.4 8.5L3.2 11L1.4 13.5" fill="none" stroke="#e8590c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.8 6L22.6 8.5L20.8 11L22.6 13.5" fill="none" stroke="#e8590c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.4 17L1.8 19" fill="none" stroke="#e8590c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.6 17L22.2 19" fill="none" stroke="#e8590c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

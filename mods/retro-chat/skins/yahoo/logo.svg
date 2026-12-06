@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="20" height="20" viewBox="0 0 20 20">
+<defs>
+<radialGradient id="f-yellow" cx="0.38" cy="0.3" r="0.8" fx="0.38" fy="0.3"><stop offset="0" stop-color="#fffbc4"/><stop offset="0.55" stop-color="#ffd426"/><stop offset="1" stop-color="#f2a200"/></radialGradient>
+</defs>
+<path d="M7.60 16.42L3.00 17.56L3.54 12.76A8 8 0 1 1 7.60 16.42Z" fill="url(#f-yellow)" stroke="#35126b" stroke-width="1.0" stroke-linejoin="round"/><ellipse cx="8.20" cy="4.84" rx="3.36" ry="1.92" fill="#ffffff" opacity="0.6"/><ellipse cx="7.72" cy="7.40" rx="0.96" ry="1.60" fill="#4a2a00"/><path d="M11.88 7.40Q13.48 5.80 15.08 7.40" fill="none" stroke="#4a2a00" stroke-width="1.09" stroke-linecap="round"/><path d="M6.60 10.60Q10.60 15.80 14.60 10.60" fill="none" stroke="#4a2a00" stroke-width="1.36" stroke-linecap="round"/>
+</svg>
