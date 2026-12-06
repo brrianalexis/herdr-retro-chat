@@ -12,6 +12,7 @@ Every skin is its own layout, `retro-chat-<skin>`, so each can bring its own str
 |---|---|---|
 | `msn7` | `retro-chat-msn7` | Messenger 7 (2005): Windows XP blues, buddy status icons |
 | `wlm85` | `retro-chat-wlm85` | Live Messenger 8.5 (2007): Vista sky blues, glossy status pills, a search box |
+| `icq` | `retro-chat-icq` | ICQ's contact list (2000 to 2003): green and white chrome, a flower per status, Online and Offline apart |
 
 Every layout offers English or Spanish labels, grouping contacts by space or by status, and sign-in alerts on or off. To write a skin, see [SKINS.md](SKINS.md).
 
@@ -74,4 +75,4 @@ scripts/dev.sh                   isolated test windows and checks
 
 ## Credits
 
-All art and sounds are original, drawn and synthesized for this project. The wlm85 skin uses [Selawik](https://github.com/microsoft/Selawik) (SIL Open Font License 1.1). Messenger, MSN and Windows Live are trademarks of Microsoft; this project is a homage and isn't affiliated with or endorsed by Microsoft.
+All art and sounds are original, drawn and synthesized for this project. The wlm85 skin uses [Selawik](https://github.com/microsoft/Selawik) (SIL Open Font License 1.1). Messenger, MSN and Windows Live are trademarks of Microsoft; this project is a homage and isn't affiliated with or endorsed by Microsoft. ICQ is a trademark of its owner, with the same caveat.
