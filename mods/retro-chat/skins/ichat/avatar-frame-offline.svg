@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="112" height="112" viewBox="0 0 112 112">
+<defs>
+<radialGradient id="g-gray" cx="0.5" cy="0.8" r="1.0" fx="0.5" fy="0.8"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c9ccd1"/><stop offset="1" stop-color="#8d9198"/></radialGradient>
+<linearGradient id="s-gray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.05"/></linearGradient>
+<linearGradient id="bz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c4c7cc"/></linearGradient>
+</defs>
+<path fill-rule="evenodd" fill="url(#bz)" stroke="#7d8189" stroke-width="1" d="M20 3.5h72a16.5 16.5 0 0 1 16.500 16.500v72a16.5 16.5 0 0 1 -16.500 16.500h-72a16.5 16.5 0 0 1 -16.500 -16.500v-72a16.5 16.5 0 0 1 16.500 -16.500ZM22 8.500a13.5 13.5 0 0 0 -13.500 13.500v68a13.5 13.5 0 0 0 13.500 13.500h68a13.5 13.5 0 0 0 13.500 -13.500v-68a13.5 13.5 0 0 0 -13.500 -13.500Z"/><circle cx="92" cy="92" r="17" fill="#ffffff"/><circle cx="92" cy="92" r="13.5" fill="url(#g-gray)" stroke="#787c83" stroke-width="1.89"/><ellipse cx="92" cy="86.33" rx="7.83" ry="4.86" fill="url(#s-gray)"/>
+</svg>

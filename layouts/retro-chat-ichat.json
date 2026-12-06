@@ -1,0 +1,179 @@
+{
+  "id": "root",
+  "type": "column",
+  "title": "Retro Chat: iChat (2005)",
+  "preview": "layouts/retro-chat-ichat.svg",
+  "theme": "retro-chat-ichat",
+  "titlebar": "none",
+  "traffic_lights": [
+    10,
+    6
+  ],
+  "toast": "retro-chat",
+  "background": "#e4e4e4",
+  "options": {
+    "language": {
+      "kind": "choice",
+      "label": "Language",
+      "description": "The language of the window's labels.",
+      "default": "en",
+      "choices": [
+        {
+          "value": "en",
+          "label": "English"
+        },
+        {
+          "value": "es",
+          "label": "Español"
+        }
+      ]
+    },
+    "group_by": {
+      "kind": "choice",
+      "label": "Group contacts by",
+      "description": "How the contact list groups your agents.",
+      "default": "space",
+      "choices": [
+        {
+          "value": "space",
+          "label": "Space"
+        },
+        {
+          "value": "status",
+          "label": "Status"
+        }
+      ]
+    },
+    "contact_alerts": {
+      "kind": "switch",
+      "label": "Sign-in alerts",
+      "description": "A pop-up and a sound when an agent starts or exits.",
+      "default": true
+    }
+  },
+  "children": [
+    {
+      "id": "titlebar",
+      "type": "block",
+      "content": {
+        "mod": "retro-chat",
+        "props": {
+          "role": "titlebar"
+        }
+      },
+      "size": {
+        "px": 24
+      },
+      "window_drag": true
+    },
+    {
+      "id": "menubar",
+      "type": "block",
+      "content": {
+        "mod": "retro-chat",
+        "props": {
+          "role": "menubar"
+        }
+      },
+      "size": {
+        "px": 24
+      }
+    },
+    {
+      "id": "body",
+      "type": "row",
+      "divider": {
+        "width": 1,
+        "color": "#8a8a8a",
+        "hover": "#3875d7"
+      },
+      "children": [
+        {
+          "id": "sidebar",
+          "type": "block",
+          "content": {
+            "mod": "retro-chat",
+            "props": {
+              "role": "contacts"
+            }
+          },
+          "size": {
+            "px": 260
+          },
+          "min": 220,
+          "max": 440
+        },
+        {
+          "id": "work",
+          "type": "column",
+          "resizable": false,
+          "children": [
+            {
+              "id": "tabs",
+              "type": "block",
+              "content": {
+                "mod": "retro-chat",
+                "props": {
+                  "role": "tabs"
+                }
+              },
+              "size": {
+                "px": 28
+              }
+            },
+            {
+              "id": "main",
+              "type": "block",
+              "background": "#e4e4e4",
+              "padding": [
+                6,
+                6
+              ],
+              "content": {
+                "tab": "active",
+                "pane": {
+                  "header": {
+                    "content": {
+                      "mod": "retro-chat",
+                      "props": {
+                        "role": "convo"
+                      }
+                    },
+                    "height": 40,
+                    "position": "top",
+                    "reveal": "always"
+                  },
+                  "background": "#ffffff",
+                  "border": {
+                    "width": 1,
+                    "color": "#9a9a9a"
+                  },
+                  "focus": {
+                    "width": 1,
+                    "color": "#5d93e0"
+                  },
+                  "radius": 0,
+                  "gap": 6,
+                  "lone": true
+                }
+              }
+            },
+            {
+              "id": "statusbar",
+              "type": "block",
+              "content": {
+                "mod": "retro-chat",
+                "props": {
+                  "role": "statusbar"
+                }
+              },
+              "size": {
+                "px": 22
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "name": "iChat",
+  "year": 2005,
+  "order": 70,
+  "description": "The Mac OS X buddy list: unified gray metal, round status gems, big buddy pictures and capsule buttons.",
+  "layout": {
+    "nodes": {
+      "root": {
+        "background": "#e4e4e4",
+        "traffic_lights": [10, 6]
+      },
+      "titlebar": {
+        "size": { "px": 24 }
+      },
+      "menubar": {
+        "size": { "px": 24 }
+      },
+      "body": {
+        "divider": {
+          "width": 1,
+          "color": "#8a8a8a",
+          "hover": "#3875d7"
+        }
+      },
+      "sidebar": {
+        "size": { "px": 260 }
+      },
+      "tabs": {
+        "size": { "px": 28 }
+      },
+      "main": {
+        "background": "#e4e4e4",
+        "content": {
+          "pane": {
+            "header": {
+              "height": 40
+            },
+            "border": {
+              "width": 1,
+              "color": "#9a9a9a"
+            },
+            "focus": {
+              "width": 1,
+              "color": "#5d93e0"
+            }
+          }
+        }
+      }
+    }
+  }
+}
