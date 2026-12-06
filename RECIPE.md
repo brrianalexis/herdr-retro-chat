@@ -30,7 +30,7 @@ Top to bottom, left to right, at zoom 1:
 - Every notification in the layout, Herdr's included, is drawn as the messenger pop-up: an 18px title band with the logo and "Messenger", a 36px picture with a status badge, the title in bold, and the body (blue and underlined when clicking does something).
 - Toolbar and Actions: invite (split right), split down, enlarge (zoom), nudge (shakes the header and plays the nudge sound), close.
 - Tools: skin, language, sign-in alerts, "Use retro sounds for Herdr alerts" (points `settings.json` sounds at this mod's and back), Options (Settings > Look). Help: About, Herdr help.
-- Palette: "Retro Chat: send a nudge" and "Retro Chat: next skin".
+- Palette: "Retro Chat: send a nudge" and "Retro Chat: next skin", read by the title bar role's `nextCommand()` loop.
 
 ## Built from
 
@@ -44,10 +44,12 @@ Top to bottom, left to right, at zoom 1:
 ## Watch out
 
 - Create text input state (`InputState.new`) in `init`, never in render: switching skins live renders the search box for the first time.
-- Option changes from the mod's menus write `settings.json` (`layouts.<layout>.<key>`) with a read-then-conditional-write, and only for declared keys and values.
+- Option changes from the mod's menus write `settings.json` (`layouts.<layout name>.<key>`, the name from `shared("layout")`) with a read-then-conditional-write, and only for declared keys and values. The alert-sounds toggle keeps the replaced paths in the same write, under `prev_sounds`, and only restores ones without control characters or `..`.
 - The layout's `set` can't change the theme, so both skins share one light theme; per-skin colors live in the mods and in the `set` patches.
 - Herdr sizes notification pop-ups itself (about 70px tall): the toast fits two text lines.
-- Sign-in alerts compare the agent list between renders; the first render only records it.
+- Sign-in alerts compare the agent list between renders; the first render only records it. More than three at once get one summary pop-up.
+- Program-controlled text (titles, pane and tab names, notification text) goes through `safeText`, which drops control and format characters such as bidi overrides.
+- Keep one pending repaint timer per shaking header: a `cx.timer.after` per render piles up.
 
 ## Done when
 

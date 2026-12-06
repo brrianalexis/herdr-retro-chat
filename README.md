@@ -6,7 +6,7 @@ A [Herdr](https://herdr.dev) layout that turns the window into a 2000s instant m
 
 ## Skins
 
-Pick one in Settings > Look, from Tools > Skin inside the window, or with the palette's "Retro Chat: next skin".
+Pick one in Settings > Look, from Tools > Skin inside the window, or with the palette's "Retro Chat: next skin" (the palette commands are handled by the title bar, so they work while the layout is shown).
 
 | Skin | Homage to |
 |---|---|
@@ -49,9 +49,9 @@ Then pick Retro Chat in Settings > Look. `HERDR_APP_HOME` selects another Herdr 
 ## What it touches
 
 - It reads Herdr's own state (spaces, tabs, panes, agents) and runs Herdr commands when you click.
-- Contacts > Start an agent asks Herdr which agents this computer has (`knownAgents`), which runs a check in your shell.
-- Changing an option from the menus writes `settings.json` in the Herdr home, under `layouts.retro-chat`, exactly as Settings > Look does.
-- Tools > "Use retro sounds for Herdr alerts" points `settings.json`'s `sounds.done` and `sounds.blocked` at this mod's sounds, and turning it off puts back what was there.
+- The menu bar asks Herdr which agents this computer has (`knownAgents`) when it shows, for Contacts > Start an agent; Herdr runs a check in your shell for that.
+- Changing an option from the menus writes `settings.json` in the Herdr home, under `layouts.<layout name>` (`layouts.retro-chat` when installed as is), exactly as Settings > Look does.
+- Tools > "Use retro sounds for Herdr alerts" points `settings.json`'s `sounds.done` and `sounds.blocked` at this mod's sounds and keeps what was there under `layouts.<layout name>.prev_sounds`; turning it off puts those back. Turn it off before `install.sh --remove`, which warns if you didn't.
 - It makes no network requests and runs no programs of its own.
 
 ## Layout of this repo
