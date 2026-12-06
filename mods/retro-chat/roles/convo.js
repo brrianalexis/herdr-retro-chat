@@ -73,35 +73,37 @@ export default class Convo {
     return on;
   }
 
-  render(cx) {
-    const S = skin();
-    const C = S.convo;
-    const id = props()?.pane;
-    const p = panes().find((x) => x.pane === id);
-
-    if (!p) return root(S, div().size_full().bg(C.to));
-
+  /** What the header says about the pane: { p, agent, state, name, message, idle }. */
+  facts(p) {
     const agent = p.terminal ? agents().find((a) => a.pane === p.pane) : null;
     const state = p.terminal ? stateOf(p.status, agent?.since ?? null) : "online";
     const name = paneContactName(p.name, p.tab, p.program, agent?.app);
     const live = cleanTitle(p.title);
     const message = live && live !== name && !/^[~/]/.test(live) ? live : p.cwd ?? "";
-    const idle = idleText(S, state, agent?.since ?? null);
-    const shake = this.shaking(p, cx);
 
-    const who = h_flex()
+    return { p, agent, state, name, message, idle: idleText(skin(), state, agent?.since ?? null) };
+  }
+
+  /** "To: <icon> <name> (idle) (Status) - <message>". */
+  who(S, f) {
+    const C = S.convo;
+
+    return h_flex()
       .flex_1()
       .min_w(0)
       .gap(5)
       .items_center()
       .child(div().flex_none().text_color(C.toLabel).child(t("to")))
-      .when(showsIcons(S), (x) => x.child(statusIcon(S, state)))
-      .child(div().flex_none().max_w(220).truncate().font_weight(700).child(nick(S, name, state)))
-      .when(Boolean(idle), (x) => x.child(div().flex_none().text_color(S.muted).child(idle)))
-      .child(div().flex_none().text_color(S.muted).child(`(${t(STATE_LABEL[state])})`))
-      .when(Boolean(message), (x) => x.child(div().flex_1().min_w(0).truncate().text_color(S.muted).child(`- ${message}`)));
+      .when(showsIcons(S), (x) => x.child(statusIcon(S, f.state)))
+      .child(div().flex_none().max_w(220).truncate().font_weight(700).child(nick(S, f.name, f.state)))
+      .when(Boolean(f.idle), (x) => x.child(div().flex_none().text_color(S.muted).child(f.idle)))
+      .child(div().flex_none().text_color(S.muted).child(`(${t(STATE_LABEL[f.state])})`))
+      .when(Boolean(f.message), (x) => x.child(div().flex_1().min_w(0).truncate().text_color(S.muted).child(`- ${f.message}`)));
+  }
 
-    const tools = h_flex()
+  /** The toolbar: invite, split down, zoom, nudge, close. */
+  tools(S, id) {
+    return h_flex()
       .flex_none()
       .gap(1)
       .items_center()
@@ -110,6 +112,25 @@ export default class Convo {
       .child(tool(S, `zoom-${id}`, "tb-zoom.svg", t("zoom"), () => run("pane.zoom", { pane: id })))
       .child(tool(S, `nudge-${id}`, "tb-nudge.svg", t("nudge"), () => nudge(id)))
       .child(tool(S, `close-${id}`, "tb-close.svg", t("closePane"), () => run("pane.close", { pane: id })));
+  }
+
+  /** The header's background, stronger when the pane has focus. */
+  background(S, p) {
+    const C = S.convo;
+
+    return p.focused ? gradient(C.focusFrom, C.focusTo) : gradient(C.from, C.to);
+  }
+
+  render(cx) {
+    const S = skin();
+    const C = S.convo;
+    const id = props()?.pane;
+    const p = panes().find((x) => x.pane === id);
+
+    if (!p) return root(S, div().size_full().bg(C.to));
+
+    const f = this.facts(p);
+    const shake = this.shaking(p, cx);
 
     const row = h_flex()
       .relative()
@@ -118,8 +139,8 @@ export default class Convo {
       .gap(8)
       .items_center()
       .when(shake, (x) => x.loop("left", { from: -4, to: 4, period: 110 }))
-      .child(who)
-      .child(tools);
+      .child(this.who(S, f))
+      .child(this.tools(S, id));
 
     return root(
       S,
@@ -134,7 +155,7 @@ export default class Convo {
           if (e.click_count >= 2) run("pane.zoom", { pane: id });
           else run("pane.focus", { pane: id });
         })
-        .child(p.focused ? gradient(C.focusFrom, C.focusTo) : gradient(C.from, C.to))
+        .child(this.background(S, p))
         .child(row),
     );
   }
