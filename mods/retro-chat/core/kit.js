@@ -154,19 +154,21 @@ export function openDialog(kind, width = 360) {
  * Does what a menu item says. Menu items carry data, never code:
  * { run: [command, args] }, { option: [key, value] }, { dialog: kind },
  * { nudge: true }, { alertSounds: true }.
+ * Resolves once settings writes are done: a popup must stay open until
+ * then, because closing it stops its pending work.
  */
-export function perform(act) {
+export async function perform(act) {
   if (!act) return;
 
   if (act.run) run(act.run[0], act.run[1] ?? {});
-
-  if (act.option) setOption(act.option[0], act.option[1]);
 
   if (act.dialog) openDialog(act.dialog);
 
   if (act.nudge) nudge(act.nudge === true ? null : act.nudge);
 
-  if (act.alertSounds) toggleAlertSounds();
+  if (act.option) await setOption(act.option[0], act.option[1]);
+
+  if (act.alertSounds) await toggleAlertSounds();
 }
 
 // ---- nudges

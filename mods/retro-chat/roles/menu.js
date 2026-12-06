@@ -73,9 +73,15 @@ export default class Menu {
 
           cx.notify();
         })
-        .on_click(() => {
-          closeOverlay(overlay);
-          perform(it.act);
+        .on_click((_e, cx) => {
+          // Closing first would cancel a settings write still in flight.
+          cx.spawn(async () => {
+            try {
+              await perform(it.act);
+            } finally {
+              closeOverlay(overlay);
+            }
+          });
         });
     }
 
