@@ -8,11 +8,11 @@ import { spaces, agents, run } from "herdr";
 import { skin } from "../core/skin.js";
 import { t } from "../core/i18n.js";
 import { root, statusIcon, own } from "../core/kit.js";
-import { cleanTitle, stateOf } from "../core/model.js";
+import { byUrgency, cleanTitle, safeText, stateOf } from "../core/model.js";
 
 /** A tab Herdr named follows its agent's live title; a name the person gave stays. */
 function label(tab, lead) {
-  if (tab.named) return tab.name;
+  if (tab.named) return safeText(tab.name);
 
   const prog = lead?.program?.name;
   const live = cleanTitle(lead?.title);
@@ -22,12 +22,19 @@ function label(tab, lead) {
   return prog ?? `${tab.index}`;
 }
 
+/** A tab's most urgent agent: its icon and its label speak for the tab. */
+function leadOf(all, tabId) {
+  const mine = all.filter((a) => a.tab === tabId).map((a) => ({ a, state: stateOf(a.status, a.since), pinned: false }));
+
+  return mine.sort(byUrgency)[0]?.a ?? null;
+}
+
 export default class Tabs {
   init() {}
 
   tab(S, tab, lead) {
     const T = S.tabs;
-    const state = tab.status ? stateOf(tab.status, null) : null;
+    const state = lead ? stateOf(lead.status, lead.since) : tab.status ? stateOf(tab.status, null) : null;
     const active = tab.active;
 
     return h_flex()
@@ -117,7 +124,7 @@ export default class Tabs {
         .bg(T.bg)
         .border_b(1)
         .border_color(T.border)
-        .children(tabs.map((tab) => this.tab(S, tab, all.find((a) => a.tab === tab.id))))
+        .children(tabs.map((tab) => this.tab(S, tab, leadOf(all, tab.id))))
         .child(h_flex().h_full().items_center().child(plus)),
     );
   }
