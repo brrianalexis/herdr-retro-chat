@@ -51,13 +51,13 @@ render() {
 }
 
 # message: one plain beep.
-render message 0.22 -5.5 "$(beep 880 0.01 0.16)"
+render message 0.22 -3.5 "$(beep 880 0.01 0.16)"
 
 # nudge: a ping and its answer, two quick beeps a fifth apart.
-render nudge 0.4 -5.5 "$(beep 740 0.01 0.1)+$(beep 1110 0.17 0.14)"
+render nudge 0.4 -3.5 "$(beep 740 0.01 0.1)+$(beep 1110 0.17 0.14)"
 
 # online: a short blip going up.
-render online 0.26 -7.5 "$(beep 660 0.01 0.07)+$(beep 990 0.1 0.09)"
+render online 0.26 -4 "$(beep 660 0.01 0.07)+$(beep 990 0.1 0.09)"
 
 # offline: the same blip going down.
-render offline 0.26 -7.5 "$(beep 990 0.01 0.07)+$(beep 660 0.1 0.09)"
+render offline 0.26 -4 "$(beep 990 0.01 0.07)+$(beep 660 0.1 0.09)"
