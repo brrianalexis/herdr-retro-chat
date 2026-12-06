@@ -9,8 +9,12 @@ import { skin } from "../core/skin.js";
 import { plain } from "../core/i18n.js";
 import { root, perform, MENU } from "../core/kit.js";
 
+// Highlights are kept here, not with .hover(): style hovers don't fire
+// inside popup overlays, while on_hover does.
 export default class Menu {
-  init() {}
+  init() {
+    this.hot = -1;
+  }
 
   item(S, it, i, overlay) {
     const M = S.menu;
@@ -39,6 +43,7 @@ export default class Menu {
       .items_center()
       .rounded(M.radius)
       .text_color(color)
+      .when(enabled && this.hot === i, (x) => x.bg(M.hover).text_color(M.hoverText))
       .child(
         div()
           .flex_none()
@@ -55,7 +60,12 @@ export default class Menu {
     if (enabled) {
       row = row
         .cursor_pointer()
-        .hover((s) => s.bg(M.hover).text_color(M.hoverText))
+        .on_hover((hovered, cx) => {
+          if (hovered) this.hot = i;
+          else if (this.hot === i) this.hot = -1;
+
+          cx.notify();
+        })
         .on_click(() => {
           closeOverlay(overlay);
           perform(it.act);
