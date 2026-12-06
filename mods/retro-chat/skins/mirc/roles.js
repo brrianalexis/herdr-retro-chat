@@ -166,7 +166,8 @@ class MircContacts extends Contacts {
   /** A nick: its prefix and name in the text font, colored by state. */
   row(S, c) {
     const color = c.focused ? S.list.selectedText : S.nick[c.state] ?? S.text;
-    const look = { ...S, text: color, muted: c.focused ? S.bevel.face : S.muted };
+    const list = c.focused ? { ...S.list, blocked: S.list.focusedBlocked } : S.list;
+    const look = { ...S, list, text: color, muted: c.focused ? S.bevel.face : S.muted };
 
     return typed(S, super.row(look, c).text_color(color));
   }

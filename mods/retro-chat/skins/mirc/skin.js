@@ -48,6 +48,8 @@ export default {
     selectedBorder: "#000080",
     selectedText: "#ffffff",
     blocked: "#ffd0cc",
+    // The flash under a focused nick that needs you: dark, so white text reads.
+    focusedBlocked: "#800000",
     rowHeight: 17,
     radius: 0,
   },
