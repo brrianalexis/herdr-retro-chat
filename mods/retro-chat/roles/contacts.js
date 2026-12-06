@@ -21,7 +21,7 @@ import {
 import { skin, art, common, uiFont } from "../core/skin.js";
 import { t } from "../core/i18n.js";
 import { contacts, groups, overall } from "../core/model.js";
-import { gradient, root, statusIcon, openMenu, sfx } from "../core/kit.js";
+import { gradient, root, statusIcon, openMenu, sfx, nick, idleText, showsIcons } from "../core/kit.js";
 
 const FRAME_STATE = { online: "online", busy: "busy", away: "away", blocked: "blocked", done: "online", offline: "offline" };
 
@@ -269,15 +269,20 @@ export default class Contacts {
       el = el.child(div().absolute().top(0).left(0).size_full().rounded(L.radius).bg(L.blocked).loop("opacity", { from: 0.15, to: 1, period: 900 }));
     }
 
+    const idle = idleText(S, c.state, c.since);
+
     const text = h_flex()
       .relative()
       .flex_1()
       .min_w(0)
       .gap(0)
-      .child(div().flex_none().max_w(180).truncate().text_color(c.kind === "agent" ? S.text : S.muted).child(c.name))
+      .child(div().flex_none().max_w(180).truncate().text_color(c.kind === "agent" ? S.text : S.muted).child(nick(S, c.name, c.state)))
+      .when(Boolean(idle), (x) => x.child(div().flex_none().pl(4).text_color(S.muted).child(idle)))
       .when(Boolean(c.message), (x) => x.child(div().flex_1().min_w(0).truncate().text_color(S.muted).child(` - ${c.message}`)));
 
-    return el.child(div().relative().flex_none().child(statusIcon(S, c.state))).child(text);
+    if (showsIcons(S)) el = el.child(div().relative().flex_none().child(statusIcon(S, c.state)));
+
+    return el.child(text);
   }
 
   group(S, g) {

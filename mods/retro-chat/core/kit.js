@@ -45,6 +45,45 @@ export function statusIcon(S, state, size = 16) {
   return image(art(S, `status-${state}.svg`)).flex_none().w(size).h(size);
 }
 
+/** Whether the skin draws status icons next to names (mIRC-style skins don't). */
+export function showsIcons(S) {
+  return S.features?.statusIcons !== false;
+}
+
+/** A contact's name as the skin writes it: with its nick prefix, if any (`@name`). */
+export function nick(S, name, state) {
+  const prefix = S.prefix && Object.hasOwn(S.prefix, state) ? S.prefix[state] : "";
+
+  return `${prefix}${name}`;
+}
+
+/** How long, in the short form AIM used: 45s, 15m, 2h 5m, 3d. */
+export function duration(ms) {
+  const m = Math.floor(ms / 60_000);
+
+  if (m < 1) return `${Math.max(0, Math.floor(ms / 1000))}s`;
+
+  if (m < 60) return `${m}m`;
+
+  const h = Math.floor(m / 60);
+
+  if (h < 24) return m % 60 ? `${h}h ${m % 60}m` : `${h}h`;
+
+  return `${Math.floor(h / 24)}d`;
+}
+
+/**
+ * "(idle 15m)" for a quiet contact, when the skin shows idle time
+ * (features.idle); empty otherwise.
+ */
+export function idleText(S, state, since, now = Date.now()) {
+  if (!S.features?.idle || typeof since !== "number" || since > now) return "";
+
+  if (state !== "online" && state !== "away") return "";
+
+  return t("idle", { time: duration(now - since) });
+}
+
 /** A control inside a window_drag bar or a window keeps its own presses. */
 export function own(el) {
   return el.on_mouse_down("left", (_e, cx) => cx.stop_propagation());
@@ -78,14 +117,20 @@ export function day(ms) {
 
 // ---- sounds
 
-/** Plays one of the mod's sounds unless the person turned sounds off. */
+/**
+ * Plays one of the mod's sounds unless the person turned sounds off. A skin
+ * that lists the sound in `sounds` plays its own (skins/<id>/sounds/).
+ */
 export function sfx(name) {
   if (checking()) return;
 
   if (settings()?.sounds?.enabled === false) return;
 
+  const S = skin();
+  const own = Array.isArray(S.sounds) && S.sounds.includes(name);
+
   try {
-    playSound(common(`sounds/${name}.mp3`));
+    playSound(own ? art(S, `sounds/${name}.mp3`) : common(`sounds/${name}.mp3`));
   } catch {
     // A missing or unplayable file must never break a render.
   }

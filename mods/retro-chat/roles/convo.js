@@ -8,7 +8,7 @@ import { h_flex } from "gpui-base";
 import { panes, props, run, shared, agents } from "herdr";
 import { MOD, skin, art } from "../core/skin.js";
 import { t } from "../core/i18n.js";
-import { gradient, root, statusIcon, nudge } from "../core/kit.js";
+import { gradient, root, statusIcon, nudge, nick, idleText, showsIcons } from "../core/kit.js";
 import { cleanTitle, paneContactName, stateOf } from "../core/model.js";
 
 const SHAKE_MS = 900;
@@ -86,6 +86,7 @@ export default class Convo {
     const name = paneContactName(p.name, p.tab, p.program, agent?.app);
     const live = cleanTitle(p.title);
     const message = live && live !== name && !/^[~/]/.test(live) ? live : p.cwd ?? "";
+    const idle = idleText(S, state, agent?.since ?? null);
     const shake = this.shaking(p, cx);
 
     const who = h_flex()
@@ -94,8 +95,9 @@ export default class Convo {
       .gap(5)
       .items_center()
       .child(div().flex_none().text_color(C.toLabel).child(t("to")))
-      .child(statusIcon(S, state))
-      .child(div().flex_none().max_w(220).truncate().font_weight(700).child(name))
+      .when(showsIcons(S), (x) => x.child(statusIcon(S, state)))
+      .child(div().flex_none().max_w(220).truncate().font_weight(700).child(nick(S, name, state)))
+      .when(Boolean(idle), (x) => x.child(div().flex_none().text_color(S.muted).child(idle)))
       .child(div().flex_none().text_color(S.muted).child(`(${t(STATE_LABEL[state])})`))
       .when(Boolean(message), (x) => x.child(div().flex_1().min_w(0).truncate().text_color(S.muted).child(`- ${message}`)));
 

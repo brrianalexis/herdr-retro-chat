@@ -13,6 +13,8 @@
 
 import { View, div } from "gpui-kit";
 import { props } from "herdr";
+import { skin } from "./core/skin.js";
+import { SKIN_ROLES } from "./skins/roles.js";
 import TitleBar from "./roles/titlebar.js";
 import MenuBar from "./roles/menubar.js";
 import Contacts from "./roles/contacts.js";
@@ -47,7 +49,13 @@ export default class RetroChat extends View {
   init(p, cx) {
     const pr = props() ?? p ?? {};
     const name = roleOf(pr);
-    const R = name && Object.hasOwn(ROLES, name) ? ROLES[name] : null;
+    const own = SKIN_ROLES[skin().id];
+
+    // A skin may replace a role, usually by extending the base one; the skin
+    // is fixed per layout, so it's picked once here.
+    let R = name && Object.hasOwn(ROLES, name) ? ROLES[name] : null;
+
+    if (R && own && Object.hasOwn(own, name)) R = own[name];
 
     this.role = R ? new R() : null;
     this.role?.init?.(pr, cx);

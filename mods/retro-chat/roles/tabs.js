@@ -7,7 +7,7 @@ import { h_flex } from "gpui-base";
 import { spaces, agents, run } from "herdr";
 import { skin } from "../core/skin.js";
 import { t } from "../core/i18n.js";
-import { root, statusIcon, own } from "../core/kit.js";
+import { root, statusIcon, own, showsIcons } from "../core/kit.js";
 import { byUrgency, cleanTitle, safeText, stateOf } from "../core/model.js";
 
 /** A tab Herdr named follows its agent's live title; a name the person gave stays. */
@@ -61,7 +61,7 @@ export default class Tabs {
         cx.stop_propagation();
         run("tab.close", { id: tab.id });
       })
-      .when(Boolean(state), (x) => x.child(statusIcon(S, state, 14)))
+      .when(Boolean(state) && showsIcons(S), (x) => x.child(statusIcon(S, state, 14)))
       .child(div().flex_1().min_w(0).truncate().when(active, (x) => x.font_weight(700)).child(label(tab, lead)))
       .child(
         own(

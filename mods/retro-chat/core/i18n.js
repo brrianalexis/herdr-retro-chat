@@ -2,6 +2,7 @@
 // fills `{name}`-style placeholders.
 
 import { layoutOptions } from "herdr";
+import { skin } from "./skin.js";
 
 const STRINGS = {
   en: {
@@ -29,6 +30,7 @@ const STRINGS = {
 
     signedIn: "has just signed in.",
     signedOut: "has signed out.",
+    idle: "(idle {time})",
     signedInMany: "{n} contacts have just signed in.",
     signedOutMany: "{n} contacts have signed out.",
 
@@ -101,6 +103,7 @@ const STRINGS = {
 
     signedIn: "acaba de iniciar sesión.",
     signedOut: "cerró sesión.",
+    idle: "(inactivo {time})",
     signedInMany: "{n} contactos acaban de iniciar sesión.",
     signedOutMany: "{n} contactos cerraron sesión.",
 
@@ -156,9 +159,19 @@ export function lang() {
   return typeof l === "string" && Object.hasOwn(STRINGS, l) ? l : "en";
 }
 
+/** One string from a table, as an own key only. */
+function from(table, key) {
+  return table && Object.hasOwn(table, key) && typeof table[key] === "string" ? table[key] : undefined;
+}
+
+/**
+ * A label in the window's language. A skin's own `strings` win, so ICQ can
+ * say "Occupied" where Messenger says "Busy".
+ */
 export function t(key, vars) {
-  const table = STRINGS[lang()];
-  const text = table[key] ?? STRINGS.en[key] ?? key;
+  const l = lang();
+  const own = skin().strings;
+  const text = from(own?.[l], key) ?? from(STRINGS[l], key) ?? from(own?.en, key) ?? from(STRINGS.en, key) ?? key;
 
   if (!vars) return text;
 
