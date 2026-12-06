@@ -4,10 +4,10 @@
 
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { knownAgents, layoutOptions, focused, panes } from "herdr";
+import { knownAgents, layoutOptions, focused, panes, shared, setShared, closeOverlay } from "herdr";
 import { skin, SKINS } from "../core/skin.js";
 import { t, plain } from "../core/i18n.js";
-import { root, openMenu, below, alertSoundsOn } from "../core/kit.js";
+import { root, openMenu, below, alertSoundsOn, OPEN_MENU } from "../core/kit.js";
 
 const BAR_HEIGHT = 22;
 
@@ -95,6 +95,9 @@ export default class MenuBar {
   init(_p, cx) {
     this.known = null;
 
+    // Shared values persist: a menu left open when the app quit is long gone.
+    setShared(OPEN_MENU, null);
+
     // Looked up ahead, so Contacts opens at once; each opening refreshes it.
     cx.spawn(() => this.loadKnown());
   }
@@ -109,11 +112,20 @@ export default class MenuBar {
     }
   }
 
+  /** The menu bar's entry whose menu is open, if any. */
+  openEntry() {
+    const m = shared(OPEN_MENU);
+    const owner = typeof m?.owner === "string" ? m.owner : "";
+
+    return owner.startsWith("menubar:") ? { name: owner.slice(8), overlay: m.overlay } : null;
+  }
+
   open(name, e, cx) {
     const at = below(e, BAR_HEIGHT);
+    const owner = `menubar:${name}`;
 
     if (name === "contacts") {
-      openMenu(contactsMenu(this.known), at);
+      openMenu(contactsMenu(this.known), at, owner);
       cx.spawn(() => this.loadKnown());
 
       return;
@@ -121,12 +133,13 @@ export default class MenuBar {
 
     const build = { file: fileMenu, actions: actionsMenu, tools: toolsMenu, help: helpMenu }[name];
 
-    openMenu(build(), at);
+    openMenu(build(), at, owner);
   }
 
   render(_cx) {
     const S = skin();
     const m = S.menubar;
+    const shown = this.openEntry();
     const entries = [
       ["file", t("menuFile")],
       ["contacts", t("menuContacts")],
@@ -157,8 +170,26 @@ export default class MenuBar {
               .rounded(S.menu.radius)
               .text_color(m.text)
               .hover((s) => s.bg(m.hover).text_color(m.hoverText))
+              .when(shown?.name === name, (x) => x.bg(m.hover).text_color(m.hoverText))
               .on_mouse_down("left", (e, cx) => {
                 cx.stop_propagation();
+
+                // A second press on the open entry closes its menu, as on Windows.
+                if (shown?.name === name) {
+                  closeOverlay(shown.overlay);
+
+                  return;
+                }
+
+                this.open(name, e, cx);
+              })
+              // With a menu open, moving along the bar opens the menu under the pointer.
+              .on_mouse_move((e, cx) => {
+                const now = this.openEntry();
+
+                if (!now || now.name === name) return;
+
+                closeOverlay(now.overlay);
                 this.open(name, e, cx);
               })
               .child(plain(label)),

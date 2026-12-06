@@ -4,16 +4,23 @@
 
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { props, closeOverlay } from "herdr";
+import { props, closeOverlay, shared, setShared } from "herdr";
 import { skin } from "../core/skin.js";
 import { plain } from "../core/i18n.js";
-import { root, perform, MENU } from "../core/kit.js";
+import { root, perform, MENU, OPEN_MENU } from "../core/kit.js";
 
 // Highlights are kept here, not with .hover(): style hovers don't fire
 // inside popup overlays, while on_hover does.
 export default class Menu {
-  init() {
+  init(p) {
     this.hot = -1;
+    this.overlay = p?.overlay ?? null;
+
+    if (typeof p?.owner === "string") setShared(OPEN_MENU, { overlay: this.overlay, owner: p.owner });
+  }
+
+  close() {
+    if (shared(OPEN_MENU)?.overlay === this.overlay) setShared(OPEN_MENU, null);
   }
 
   item(S, it, i, overlay) {

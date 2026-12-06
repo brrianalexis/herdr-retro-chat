@@ -116,11 +116,15 @@ function menuSize(items) {
   return { w, h };
 }
 
+/** Shared key naming the open popup menu: { overlay, owner }. */
+export const OPEN_MENU = `${MOD}.menu`;
+
 /**
  * Opens a popup menu (the menu role). items: [{ label, act, checked,
  * disabled, shortcut, sep: true }]. `act` is data, run by perform().
+ * `owner` says who opened it, so the menu bar can tell its own menus apart.
  */
-export function openMenu(items, at = "pointer") {
+export function openMenu(items, at = "pointer", owner = null) {
   const { w, h } = menuSize(items);
 
   return openOverlay({
@@ -130,7 +134,7 @@ export function openMenu(items, at = "pointer") {
     width: w,
     height: h,
     at,
-    props: { role: "menu", items },
+    props: { role: "menu", items, owner },
   });
 }
 
