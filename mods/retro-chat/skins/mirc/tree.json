@@ -1,0 +1,67 @@
+{
+  "children": [
+    {
+      "id": "titlebar",
+      "type": "block",
+      "content": { "mod": "retro-chat", "props": { "role": "titlebar" } },
+      "size": { "px": 24 },
+      "window_drag": true
+    },
+    {
+      "id": "menubar",
+      "type": "block",
+      "content": { "mod": "retro-chat", "props": { "role": "menubar" } },
+      "size": { "px": 22 }
+    },
+    {
+      "id": "tabs",
+      "type": "block",
+      "content": { "mod": "retro-chat", "props": { "role": "tabs" } },
+      "size": { "px": 28 }
+    },
+    {
+      "id": "body",
+      "type": "row",
+      "divider": { "width": 3, "color": "#c0c0c0", "hover": "#000080" },
+      "children": [
+        {
+          "id": "main",
+          "type": "block",
+          "background": "#808080",
+          "padding": [4, 4],
+          "content": {
+            "tab": "active",
+            "pane": {
+              "header": {
+                "content": { "mod": "retro-chat", "props": { "role": "convo" } },
+                "height": 22,
+                "position": "top",
+                "reveal": "always"
+              },
+              "background": "#ffffff",
+              "border": { "width": 2, "color": "#c0c0c0" },
+              "focus": { "width": 2, "color": "#c0c0c0" },
+              "radius": 0,
+              "gap": 4,
+              "lone": true
+            }
+          }
+        },
+        {
+          "id": "sidebar",
+          "type": "block",
+          "content": { "mod": "retro-chat", "props": { "role": "contacts" } },
+          "size": { "px": 200 },
+          "min": 130,
+          "max": 380
+        }
+      ]
+    },
+    {
+      "id": "statusbar",
+      "type": "block",
+      "content": { "mod": "retro-chat", "props": { "role": "statusbar" } },
+      "size": { "px": 22 }
+    }
+  ]
+}

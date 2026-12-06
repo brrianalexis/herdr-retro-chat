@@ -3,14 +3,17 @@
 
 import skin_msn7 from "./msn7/skin.js";
 import skin_wlm85 from "./wlm85/skin.js";
+import skin_mirc from "./mirc/skin.js";
 
 const META = {
   msn7: {"id": "msn7", "name": "Messenger 7", "year": 2005, "description": "The blue XP-era messenger: glossy title bar, buddy icons, a contact list with group boxes.", "layout": "retro-chat-msn7"},
   wlm85: {"id": "wlm85", "name": "Live Messenger 8.5", "year": 2007, "description": "The Vista-era redesign: pale blues, glass highlights, a search box over the list.", "layout": "retro-chat-wlm85"},
+  mirc: {"id": "mirc", "name": "mIRC", "year": 1999, "description": "The IRC client: text first, a nick list on the right, a switchbar of windows and plain gray chrome.", "layout": "retro-chat-mirc"},
 };
 
 /** Every skin, in menu order: its tokens with its id, name, year and layout. */
 export const SKINS = {
   msn7: { ...skin_msn7, ...META.msn7 },
   wlm85: { ...skin_wlm85, ...META.wlm85 },
+  mirc: { ...skin_mirc, ...META.mirc },
 };
